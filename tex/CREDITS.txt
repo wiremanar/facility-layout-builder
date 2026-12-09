@@ -1,0 +1,19 @@
+Photo textures in this folder are from ambientCG.com, released under the Creative Commons CC0 1.0 Universal licence (public domain, free to use and share).
+galv.jpg  <-  SheetMetal002
+galvold.jpg  <-  CorrugatedSteel005
+plate.jpg  <-  DiamondPlate008C
+conc.jpg  <-  Concrete034
+concs.jpg  <-  Concrete034
+concb.jpg  <-  Concrete048
+brick.jpg  <-  Bricks105
+wood.jpg  <-  Planks037A
+ply.jpg  <-  Wood089
+osb.jpg  <-  Chipboard004
+rust.jpg  <-  Rust009
+gravel.jpg  <-  Gravel041
+lime.jpg  <-  Gravel023
+asph.jpg  <-  Asphalt031
+grass.jpg  <-  Grass004
+dirt.jpg  <-  Ground103
+mud.jpg  <-  Ground109
+sand.jpg  <-  Ground093C
