@@ -1696,8 +1696,8 @@ function birdFig(S,pose,R){var G=new T.Group(),m=mat(S.c,.9),m2=mat(S.c2||S.c,.9
 var ANQ={'Dog (Labrador)':{L:2.3,H:1.9,g:.4,lw:.085,nk:.6,na:42,hd:[.36,.22],sn:[.3,.115],ear:['flop',.2],tail:['dog',1.1],c:0xd6b57c,sit:1,coats:{'Yellow':0xd6b57c,'Black':0x1e1c1a,'Chocolate':0x4a2f20}},'Cat':{L:1.15,H:.8,g:.19,lw:.04,nk:.25,na:40,hd:[.22,.15],sn:[.08,.07],ear:['up',.09],tail:['cat',.9],c:0x8a8782,sit:1,nose:0xd9a09a,coats:{'Grey':0x8a8782,'Orange':0xc9803a,'Black':0x1e1c1a,'White':0xeeeeea}},'Cow':{L:5.6,H:4.3,g:1.2,lw:.17,nk:1.3,na:12,hd:[.8,.42],sn:[.5,.3],ear:['side',.3],tail:['cow',3],c:0x1e1c1a,udder:1,nose:0x3a302c,hx:.5,coats:{'Black Angus':0x1e1c1a,'Red Hereford':0x8a3f24,'Holstein':0xeeeeea,'Brown':0x6b4a30}},'Horse':{L:5.4,H:5.1,g:1.02,lw:.15,nk:2.2,na:52,hd:[.85,.36],sn:[.7,.24],ear:['up',.2],tail:['horse',3.2],c:0x6b4226,mane:0x1e1612,tc:0x1e1612,leg:0x2a1c14,hx:.9,coats:{'Bay':0x6b4226,'Black':0x1e1c1a,'Palomino':0xd2a85a,'Grey':0xa9a9a4}},'Deer (buck)':{L:3.7,H:3.3,g:.62,lw:.075,nk:1.5,na:62,hd:[.5,.24],sn:[.42,.13],ear:['side',.26],tail:['deer',.3],c:0x9a7350,c2:0x9a7350,belly:1,antlers:1.25,hx:.5},'Deer (doe)':{L:3.3,H:3.0,g:.55,lw:.07,nk:1.35,na:60,hd:[.46,.22],sn:[.4,.12],ear:['side',.27],tail:['deer',.3],c:0xa37a56,belly:1,hx:.5},'Pig':{L:3.2,H:2.0,g:.76,lw:.14,nk:.3,na:0,hd:[.62,.44],sn:[.32,.22],ear:['flop',.26],tail:['pig',.3],c:0xdea69b,disc:1,nose:0xc98a80,hoof:0x6a5a52,hx:.2,coats:{'Pink':0xdea69b,'Black':0x2a2624,'Spotted':0xdea69b}}},
  ANB={'Chicken':{b:[.75,.3],leg:.42,nk:.3,na:70,hd:.11,bl:.1,bill:0xd9a23a,c:0xeeeae0,comb:1,tailUp:.9,k:.8},'Duck (mallard)':{b:[1.0,.3],leg:.25,nk:.35,na:62,hd:.14,bl:.2,bill:0xd9b23a,flat:1,c:0x9a958c,c2:0x6b3f2a,hc:0x1f5a3a,ring:1,legc:0xe07a1e,tailc:0x2a2624,wing:0x8a8378,k:.9},'Goose':{b:[1.7,.5],leg:.6,nk:1.1,na:72,hd:.17,bl:.22,bill:0x1c1a18,flat:1,c:0x8a7a66,c2:0xcfc6b4,hc:0x1c1a18,neck:0x1c1a18,cheek:0xf2efe6,legc:0x2a2624,tailc:0x1c1a18,k:1.2},'Turkey':{b:[1.6,.62],leg:.9,nk:.8,na:70,hd:.15,bl:.14,bill:0xcdb98a,c:0x3a2c22,c2:0x4a3a2c,hc:0x9a4a48,tailUp:1.1,tailc:0x6b4a30,legc:0x9a7a6a,k:1.3}};
 /* concrete elevator: one place that works out its sizes, so the drawing, the capacity and the fill point agree */
-function celevDim(p){var n=Math.max(1,Math.round(+p.n||1)),two=p.rows!=='One row',d=Math.max(10,+p.dia||25),sp=d*.97,H=Math.max(30,+p.height||120),Ls=(n-1)*sp+d,hs=p.house!=='None',hw=hs?Math.max(12,+p.hw||30):0,dir=p.house==='At the right end'?1:-1,D=two?sp+d:d,hd=two?D:Math.max(d,22),xb=hs?-dir*(hw-d*.15)/2:0,gal=p.gal!=='No',gh=gal?Math.max(8,+p.galh||12):0;
-  return {n:n,two:two,d:d,sp:sp,H:H,Ls:Ls,hs:hs,hw:hw,dir:dir,D:D,hd:hd,xb:xb,xh:xb+dir*(Ls/2+hw/2-d*.15),HT:H+Math.max(10,+p.hh||45),gal:gal,gh:gh,gw:two?d*.95:d*.62,zs:two?[-sp/2,sp/2]:[0]}}
+function celevDim(p){var n=Math.max(1,Math.round(+p.n||1)),two=p.rows!=='One row',d=Math.max(10,+p.dia||25),sp=d*.97,H=Math.max(30,+p.height||120),Ls=(n-1)*sp+d,hs=p.house!=='None',hw=hs?Math.max(12,+p.hw||30):0,dir=p.house==='At the right end'?1:-1,D=two?sp+d:d,hd=two?D:Math.max(d,22),xb=hs?-dir*(hw-.3)/2:0,gal=p.gal!=='No',gh=gal?Math.max(8,+p.galh||12):0;
+  return {n:n,two:two,d:d,sp:sp,H:H,Ls:Ls,hs:hs,hw:hw,dir:dir,D:D,hd:hd,xb:xb,xh:xb+dir*(Ls/2+hw/2-.3),HT:H+Math.max(10,+p.hh||45),gal:gal,gh:gh,gw:two?d*.95:d*.62,zs:two?[-sp/2,sp/2]:[0]}}
 var CAT={
 leg:{name:'Bucket elevator leg',cat:'Elevating',tag:'LEG',fin:'galv',
   p:{hp:{l:'Motor',u:'hp',v:50,s:5,min:0},height:{l:'Height',v:110,s:5,min:20},width:{l:'Head width',v:6,s:.5,min:2},cage:{l:'Ladder',v:'Caged',opts:['Caged','Rungs only','Switchback, caged','Switchback, rungs only','No ladder']},lsec:{l:'Switchback section',v:30,s:5,min:10},sshape:{l:'Head spout',v:'Round',opts:['Round','Square']},sdia:{l:'Head spout size',u:'in',v:12,s:2,min:6}},
@@ -1910,31 +1910,80 @@ valve:{name:'Two-way valve',cat:'Conveying',tag:'VALVE',fin:'galv',
     [-1,1].forEach(function(d){g.add(beam(new V3(d*s*.2,s*2.2,0),new V3(d*s*1.3,0,0),s*.8,M))});g.add(box(s*.5,s*.5,s*.4,M_MOTOR,0,s*2.5,s*.7));return g}},
 celev:{name:'Concrete elevator (silos and headhouse)',cat:'Storage',tag:'ELEV',fin:'conc',tex:'concs',
   p:{n:{l:'Silos in each row',u:'',v:8,s:1,min:1},rows:{l:'Rows of silos',v:'Two rows',opts:['One row','Two rows']},dia:{l:'Silo diameter',v:25,s:1,min:10},height:{l:'Silo height',v:120,s:5,min:30},
+     rail:{l:'Handrails on the silo roof',v:'Yes',opts:['Yes','No']},
      house:{l:'Headhouse',v:'At the left end',opts:['At the left end','At the right end','None']},hw:{l:'Headhouse width',v:30,s:2,min:12,when:function(p){return p.house!=='None'}},hh:{l:'Headhouse height above the silos',v:45,s:5,min:10,when:function(p){return p.house!=='None'}},
+     hfin:{l:'Headhouse color',v:'Same as the silos',opts:['Same as the silos'].concat(Object.keys(FIN).map(function(k){return FIN[k].n})),when:function(p){return p.house!=='None'}},
+     htex:{l:'Headhouse texture',v:'Same as the silos',opts:['Same as the silos','Smooth concrete','Formed concrete (joints)','Concrete block','Brick','Ribbed metal','Corrugated metal','Box rib metal','Plain paint (no texture)'],when:function(p){return p.house!=='None'}},
+     hsee:{l:'See-through headhouse',u:'%',v:0,s:10,min:0,max:90,when:function(p){return p.house!=='None'}},
+     legs:{l:'Legs inside the headhouse',u:'',v:2,s:1,min:0,max:4,when:function(p){return p.house!=='None'}},legw:{l:'Leg head width',v:5,s:.5,min:3,when:function(p){return p.house!=='None'&&p.legs>0}},
+     lift:{l:'Man lift inside',v:'Yes',opts:['Yes','No'],when:function(p){return p.house!=='None'}},xfl:{l:'Extra floors below the gallery',u:'',v:0,s:1,min:0,max:8,when:function(p){return p.house!=='None'}},
      cup:{l:'Cupola on the headhouse',v:'Yes',opts:['Yes','No'],when:function(p){return p.house!=='None'}},gal:{l:'Gallery on top of the silos',v:'Yes',opts:['Yes','No']},galh:{l:'Gallery height',v:12,s:1,min:8,when:function(p){return p.gal!=='No'}},
      win:{l:'Windows',v:'Yes',opts:['Yes','No']},shed:{l:'Truck dump shed at the base',v:'Yes',opts:['Yes','No'],when:function(p){return p.house!=='None'}}},
-  build:function(p,M){var g=new T.Group(),q=celevDim(p),n=q.n,d=q.d,r=d/2,H=q.H,i,GL=mat(0x16222b,.18),FR=mat(0x55584f,.8),wn=p.win!=='No';GL.metalness=.5;
+  build:function(p,M,it){var g=new T.Group(),q=celevDim(p),n=q.n,d=q.d,r=d/2,H=q.H,i,GL=mat(0x16222b,.18),FR=mat(0x55584f,.8),wn=p.win!=='No',MG=mat(FIN.galv.c,.45),top=H+.9;GL.metalness=.5;
+    /* the headhouse can have its own colour and texture, and can be made see-through to show the legs and man lift inside */
+    var MH=M,hft=(it&&it.ts)||24;(function(){var fk=null,see=Math.max(0,Math.min(90,+p.hsee||0));Object.keys(FIN).forEach(function(k){if(FIN[k].n===p.hfin)fk=k});var TK={'Smooth concrete':'concs','Formed concrete (joints)':'conc','Concrete block':'cmu','Brick':'brick','Ribbed metal':'rib','Corrugated metal':'corr','Box rib metal':'boxrib'}[p.htex],plain=p.htex==='Plain paint (no texture)';
+      if(!fk&&!TK&&!plain&&!see)return;var col=fk?FIN[fk].c:(FIN[(it&&it.fin)||'conc']||FIN.conc).c;
+      if(plain)MH=new T.MeshStandardMaterial({color:col,roughness:.85,metalness:.05});else if(TK){MH=tmat(TK,fk?col:0xffffff);hft=MH.userData.ft||hft}else{MH=M.clone();if(fk)MH.color.setHex(M.map?0xffffff:col);if(fk&&M.map)MH.color.setHex(col).lerp(new T.Color(0xffffff),.35)}
+      if(see){MH.transparent=true;MH.opacity=1-see/100;MH.depthWrite=false}MH.userData.own=true})();
+    var W=function(w,h,dp,x,y,z){var b=box(w,h,dp,MH,x,y,z);if(MH!==M&&MH.map)worldUV(b,hft);return b};
     /* a window: dark glass set in a shallow frame, on a wall facing +z / -z (ax 'z') or +x / -x (ax 'x') */
     var win=function(x,y,z,ax,sg,w,h){w=w||3.2;h=h||4.6;if(!wn)return;if(ax==='z')g.add(box(w+.7,h+.7,.1,FR,x,y,z+sg*.03),box(w,h,.12,GL,x,y,z+sg*.07),box(.12,h,.14,FR,x,y,z+sg*.08),box(w,.12,.14,FR,x,y,z+sg*.08));
       else g.add(box(.1,h+.7,w+.7,FR,x+sg*.03,y,z),box(.12,h,w,GL,x+sg*.07,y,z),box(.14,h,.12,FR,x+sg*.08,y,z),box(.14,.12,w,FR,x+sg*.08,y,z))};
+    /* a floor slab with openings cut for the legs and the lift */
+    var floorAt=function(x0,x1,z0,z1,y,holes){var s=new T.Shape();s.moveTo(x0,z0);s.lineTo(x1,z0);s.lineTo(x1,z1);s.lineTo(x0,z1);s.closePath();(holes||[]).forEach(function(hh){var a=Math.max(x0+.3,hh[0]-hh[2]),b=Math.min(x1-.3,hh[0]+hh[2]),c=Math.max(z0+.3,hh[1]-hh[3]),e=Math.min(z1-.3,hh[1]+hh[3]);if(b-a<.5||e-c<.5)return;var o=new T.Path();o.moveTo(a,c);o.lineTo(a,e);o.lineTo(b,e);o.lineTo(b,c);o.closePath();s.holes.push(o)});
+      var m=sh(new T.Mesh(new T.ExtrudeGeometry(s,{depth:.7,bevelEnabled:false}),M_CONC));m.rotation.x=Math.PI/2;m.position.y=y;return m};
     /* the silos: slipformed tubes cast touching, with the star bins between the rows closed in */
-    for(i=0;i<n;i++){var sx=q.xb-q.Ls/2+r+i*q.sp;q.zs.forEach(function(z){g.add(cyl(r,r,H,M,sx,H/2,z,44),cyl(r+.3,r+.3,.9,M,sx,H+.45,z,44))});
+    var CS=[];for(i=0;i<n;i++){var sx=q.xb-q.Ls/2+r+i*q.sp;q.zs.forEach(function(z){CS.push([sx,z,i]);g.add(cyl(r,r,H,M,sx,H/2,z,44),cyl(r+.3,r+.3,.9,M,sx,H+.45,z,44))});
       if(q.two&&i<n-1)g.add(cyl(d*.23,d*.23,H+.9,M,sx+q.sp/2,(H+.9)/2,0,14));
       if(i<n-1)q.zs.forEach(function(z){var sg=z>=0?1:-1;if(!q.two)[-1,1].forEach(function(s2){g.add(box(d*.2,H,d*.16,M,sx+q.sp/2,H/2,s2*d*.1))});else g.add(box(d*.2,H,d*.16,M,sx+q.sp/2,H/2,z+sg*d*.1))})}
     if(q.two)g.add(box(q.Ls-d*.6,.9,q.sp,M,q.xb,H+.45,0));
-    var top=H+.9;
-    /* gallery (the long house on top that the distributing conveyor runs in) */
-    if(q.gal){var gl=q.Ls-d*.3,gw=q.gw,gh=q.gh;g.add(box(gl,gh,gw,M,q.xb,top+gh/2,0),box(gl+1.4,.6,gw+1.4,M,q.xb,top+gh+.3,0));
-      for(i=0;i<n;i++){var wx=q.xb-q.Ls/2+r+i*q.sp;if(Math.abs(wx-q.xb)<gl/2-2){win(wx,top+gh*.55,gw/2,'z',1,3,3.4);win(wx,top+gh*.55,-gw/2,'z',-1,3,3.4)}if(i%2===0&&Math.abs(wx-q.xb)<gl/2-3)g.add(cyl(.9,.9,2.2,M_ROOF,wx,top+gh+1.7,0,12),cyl(1.3,1.3,.25,M_ROOF,wx,top+gh+2.9,0,12))}
-      if(!q.hs||q.dir>0)win(q.xb-gl/2,top+gh*.55,0,'x',-1,3,3.4);if(!q.hs||q.dir<0)win(q.xb+gl/2,top+gh*.55,0,'x',1,3,3.4)}
-    /* headhouse: the tall workhouse the legs run up through */
-    if(q.hs){var hw=q.hw,hd=q.hd,HT=q.HT,xh=q.xh,dir=q.dir;g.add(box(hw,HT,hd,M,xh,HT/2,0),box(hw+1,1.4,hd+1,M,xh,HT+.7,0));
+    var hx0=q.hs?q.xh-q.hw/2:0,hx1=q.hs?q.xh+q.hw/2:0,inH=function(x,z){return q.hs&&x>hx0-.8&&x<hx1+.8&&Math.abs(z)<q.hd/2+.8};
+    /* where the gallery sits, so rails and floors can work round it */
+    var GA=null;if(q.gal){var fe0=q.xb-q.dir*(q.Ls/2-d*.15),he0=q.hs?q.xh-q.dir*q.hw/2:q.xb+q.dir*(q.Ls/2-d*.15);GA={fe:fe0,he:he0,x0:Math.min(fe0,he0),x1:Math.max(fe0,he0)}}
+    var inG=function(x,z){return GA&&x>GA.x0-.4&&x<GA.x1+.4&&Math.abs(z)<q.gw/2+.4};
+    /* with two rows, the open ends get a bridge slab between the two end silos so the roof ends square */
+    var ENDS=[];if(q.two){ENDS.push(-q.dir);if(!q.hs)ENDS.push(q.dir)}
+    ENDS.forEach(function(e){var cxe=q.xb+e*(q.Ls/2-r);g.add(box(r+3,.9,q.sp,M,cxe+e*(r+3)/2,H+.45,0))});
+    /* handrail round the edge of the silo roof, following each silo */
+    if(p.rail!=='No'){var ns=Math.max(8,Math.round(2*Math.PI*r/5)),rr=r-.5,EN=[],xiW=q.hs?q.xh-q.dir*q.hw/2:null;CS.forEach(function(c){var pts=[],k;for(k=0;k<=ns;k++){var a=k/ns*2*Math.PI,x=c[0]+rr*Math.cos(a),z=c[1]+rr*Math.sin(a),ok=!inH(x,z)&&!inG(x,z);
+          if(ok&&q.two&&!(c[1]>0?z>=c[1]-.01:z<=c[1]+.01))ok=false;
+          if(ok)CS.forEach(function(o){if(o!==c&&Math.hypot(x-o[0],z-o[1])<rr-.05)ok=false});pts.push(ok?new V3(x,top,z):null)}
+        for(k=0;k<ns;k++){if(pts[k]&&pts[k+1])rail(g,pts[k],pts[k+1]);/* loose ends, to be tied off below */if(pts[k]&&(!pts[k+1]||!pts[(k-1+ns)%ns]))EN.push([pts[k],c,0])}});
+      for(var e1=0;e1<EN.length;e1++)for(var e2=e1+1;e2<EN.length;e2++)if(EN[e1][1]!==EN[e2][1]){var A9=EN[e1][0],B9=EN[e2][0],dd9=A9.distanceTo(B9),mx9=(A9.x+B9.x)/2,mz9=(A9.z+B9.z)/2;if(dd9>.3&&dd9<6.5&&!inH(mx9,mz9)&&!inG(mx9,mz9)){rail(g,A9,B9);EN[e1][2]=EN[e2][2]=1}}
+      /* square ends: a straight rail across the bridge slab, tied back to the end silos */
+      ENDS.forEach(function(e){var cxe=q.xb+e*(q.Ls/2-r),xo=cxe+e*(rr+3);rail(g,new V3(xo,top,-q.sp/2),new V3(xo,top,q.sp/2));[-1,1].forEach(function(s2){rail(g,new V3(cxe+e*rr,top,s2*q.sp/2),new V3(xo,top,s2*q.sp/2))});EN.forEach(function(E9){if(Math.abs(E9[0].x-(cxe+e*rr))<2.5&&Math.abs(Math.abs(E9[0].z)-q.sp/2)<2.5)E9[2]=1})});
+      /* any end still loose runs to the headhouse wall or the gallery corner beside it */
+      EN.forEach(function(E9){if(E9[2])return;var P9=E9[0];if(xiW!=null&&Math.abs(P9.x-xiW)<7&&Math.abs(P9.z)<q.hd/2+.5){rail(g,P9,new V3(xiW-q.dir*.15,top,P9.z));return}if(GA){var best=null,bd=7.5;[GA.fe,q.hs?null:GA.he].forEach(function(gx){if(gx==null)return;[-1,1].forEach(function(s2){var Q=new V3(gx,top,s2*q.gw/2),dq=Q.distanceTo(P9);if(dq<bd){bd=dq;best=Q}})});if(best)rail(g,P9,best)}})}
+    /* gallery: the long house on top that the distributing conveyor runs in. Hollow, with a door at the far end out onto the silo roof */
+    if(q.gal){var gw=q.gw,gh=q.gh,fe=GA.fe,he=GA.he,gl=Math.abs(he-fe),gc=(he+fe)/2,gx0=Math.min(he,fe),gx1=Math.max(he,fe);
+      /* gallery floor slab, so there is no gap to fall through between the silo tops */g.add(box(gl,.9,gw,M,gc,H+.45,0));
+      g.add(box(gl,gh,.8,M,gc,top+gh/2,gw/2-.4),box(gl,gh,.8,M,gc,top+gh/2,-gw/2+.4),box(gl+1.4,.6,gw+1.4,M,gc,top+gh+.3,0));
+      var endW=function(x){var sw=(gw-1.6-4)/2;g.add(box(.8,gh,sw,M,x,top+gh/2,-(2+sw/2)),box(.8,gh,sw,M,x,top+gh/2,2+sw/2));if(gh>7.6)g.add(box(.8,gh-7.5,4,M,x,top+7.5+(gh-7.5)/2,0))};endW(fe+q.dir*.4);if(!q.hs)endW(he-q.dir*.4);
+      for(i=0;i<n;i++){var wx=q.xb-q.Ls/2+r+i*q.sp;if(wx>gx0+2&&wx<gx1-2){win(wx,top+gh*.55,gw/2,'z',1,3,3.4);win(wx,top+gh*.55,-gw/2,'z',-1,3,3.4);if(i%2===0)g.add(cyl(.9,.9,2.2,M_ROOF,wx,top+gh+1.7,0,12),cyl(1.3,1.3,.25,M_ROOF,wx,top+gh+2.9,0,12))}}
+      /* the distributing conveyor down one side, walkway on the other */var cz=-gw*.24,cl=gl-8;if(cl>10){g.add(box(cl,1.5,2.2,MG,gc,top+2.9,cz),box(cl+.3,.14,2.4,M_DARK,gc,top+3.7,cz),box(2.6,2.2,2.6,MG,gc+q.dir*(cl/2+.6),top+3.1,cz),cyl(.55,.55,1.9,M_MOTOR,gc+q.dir*(cl/2+.6),top+4.9,cz,14));for(var cx9=gx0+6;cx9<gx1-4;cx9+=12)g.add(box(.3,2.2,2.1,M_DARK,cx9,top+1.1,cz))}}
+    /* headhouse: the tall workhouse. Hollow: walls, floors, the legs running up through it and a man lift you can ride in walk view */
+    if(q.hs){var hw=q.hw,hd=q.hd,HT=q.HT,xh=q.xh,dir=q.dir,t=1,xe=xh+dir*hw/2,xi=xh-dir*hw/2,dz=hd*.25,zi=hd/2-t;
+      g.add(W(hw,HT,t,xh,HT/2,hd/2-t/2),W(hw,HT,t,xh,HT/2,-hd/2+t/2),W(hw+1,1.4,hd+1,xh,HT+.7,0));
+      /* outer end wall with the walk-in door */var xw=xe-dir*t/2,a1=dz-2-(-zi),a2=zi-(dz+2);g.add(W(t,HT,a1,xw,HT/2,-zi+a1/2),W(t,HT,a2,xw,HT/2,dz+2+a2/2),W(t,HT-8.3,4,xw,8.3+(HT-8.3)/2,dz));
+      g.add(box(.3,8.3,.3,M_DARK,xe+dir*.05,4.15,dz-2.1),box(.3,8.3,.3,M_DARK,xe+dir*.05,4.15,dz+2.1),box(.3,.3,4.5,M_DARK,xe+dir*.05,8.4,dz),box(3.8,7.8,.14,M_DARK,xe+dir*1.95,4.2,dz+2.15));
+      /* wall toward the silos, with the doorway into the gallery */xw=xi+dir*t/2;if(q.gal){var sw2=zi-2;g.add(W(t,HT,sw2,xw,HT/2,-(2+sw2/2)),W(t,HT,sw2,xw,HT/2,2+sw2/2),W(t,top,4,xw,top/2,0),W(t,HT-top-7.5,4,xw,top+7.5+(HT-top-7.5)/2,0))}else g.add(W(t,HT,2*zi,xw,HT/2,0));
       var lv=[],y9=HT-8;while(y9>Math.max(18,H*.35)){lv.push(y9);y9-=y9>H?13:26}
-      lv.forEach(function(y){[-1,1].forEach(function(a){win(xh+a*hw*.22,y,hd/2,'z',1);win(xh+a*hw*.22,y,-hd/2,'z',-1)});[-1,0,1].forEach(function(a){if(a===0||hd>20)win(xh+dir*hw/2,y,a*hd*.27,'x',dir)})});
-      /* walk door and a roll door at grade */g.add(box(3.4,7.2,.16,M_DARK,xh+dir*hw*.25,3.6,hd/2+.05),box(.16,7.2,3.4,M_DARK,xh+dir*(hw/2+.05),3.6,-hd*.25));
+      lv.forEach(function(y){[-1,1].forEach(function(a){win(xh+a*hw*.22,y,hd/2,'z',1);win(xh+a*hw*.22,y,-hd/2,'z',-1)});[-1,0,1].forEach(function(a){if(a===0||hd>20)win(xe,y,a*hd*.27-(a===1?hd*.02:0),'x',dir)})});
+      /* legs: real leg models standing in a row, heads above the head floor */
+      var nL=Math.max(0,Math.min(4,Math.round(+p.legs||0))),lw=Math.max(3,+p.legw||5),holes=[],lzz=hd>30?hd*.06:-hd*.08,sxL=Math.min(10,(hw-7)/Math.max(1,nL)),yHd=HT-14,hasHd=yHd>top+9;
+      for(i=0;i<nL;i++){var lx=xh+(i-(nL-1)/2)*sxL+dir*1.5,LG;try{LG=CAT.leg.build({hp:50,height:Math.max(30,HT-5),width:lw,cage:'No ladder',lsec:30,sshape:'Round',sdia:12},MG)}catch(eL){LG=null}if(LG){LG.rotation.y=Math.PI/2;LG.position.set(lx,.3,lzz);g.add(LG)}holes.push([lx,lzz,lw*.4+.9,lw*.66+.9])}
+      /* man lift in the back corner by the silos */
+      var hasL=p.lift!=='No',lxL=xi+dir*(t+3.4),lzL=-zi+3.4;if(hasL)holes.push([lxL,lzL,1.9,1.9]);
+      var stops=[.3],xf=Math.max(0,Math.min(8,Math.round(+p.xfl||0)));g.add(box(hw-2*t,.3,hd-2*t,M_CONC,xh,.15,0));
+      for(i=1;i<=xf;i++){var fy=.3+(top-.3)*i/(xf+1);stops.push(fy);g.add(floorAt(hx0+t,hx1-t,-zi,zi,fy,holes))}
+      stops.push(top);g.add(floorAt(hx0+t,hx1-t,-zi,zi,top,holes));if(hasHd){stops.push(yHd);g.add(floorAt(hx0+t,hx1-t,-zi,zi,yHd,holes))}
+      if(hasL){var lt=stops[stops.length-1],sp9=lt+9.5;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){g.add(box(.2,sp9,.2,M_DARK,lxL+c[0]*2.15,.3+sp9/2,lzL+c[1]*2.15))});g.add(box(4.5,.25,4.5,M_DARK,lxL,.3+sp9,lzL),box(1.4,1.2,1.1,M_DARK,lxL,.3+sp9+.7,lzL),cyl(.4,.4,1.2,M_MOTOR,lxL+1,.3+sp9+.8,lzL,12),cyl(.04,.04,sp9,M_BLACK,lxL-.25,.3+sp9/2,lzL,6),cyl(.04,.04,sp9,M_BLACK,lxL+.25,.3+sp9/2,lzL,6));
+        var C=new T.Group(),cs=1.8;C.userData.liftCar=1;C.add(box(3.6,.15,3.6,mat(0x6f7578,.6),0,-.075,0),box(3.6,.12,3.6,M_YEL,0,7.3,0));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){C.add(box(.14,7.3,.14,M_YEL,c[0]*cs*.96,3.65,c[1]*cs*.96))});
+        [1.1,2.3,3.6].forEach(function(y){C.add(box(3.5,.09,.09,M_YEL,0,y,-cs*.96),box(.09,.09,3.5,M_YEL,-dir*cs*.96,y,0),box(.09,.09,3.5,M_YEL,dir*cs*.96,y,0))});C.add(box(3.5,.5,.06,M_YEL,0,.25,-cs*.96),box(.5,.9,.3,M_DARK,-dir*cs*.8,3.9,-cs*.7),box(.2,.2,.12,mat(0x2a8a3a,.5),-dir*cs*.8+.0,4.1,-cs*.7+.17),box(.2,.2,.12,mat(0xb3261e,.5),-dir*cs*.8,3.75,-cs*.7+.17));
+        var y0=(typeof LIFTY!=='undefined'&&it&&LIFTY[it.id]!=null)?LIFTY[it.id]:stops[0];C.position.set(lxL,Math.max(stops[0],Math.min(lt,y0)),lzL);g.add(C);g.userData.lift={x:lxL,z:lzL,stops:stops,car:C}}
       var rt=HT+1.4,R9=new T.Group();R9.position.set(xh,0,0);rails(R9,hw-.6,hd-.6,rt,true);g.add(R9);
-      if(p.cup!=='No'){var cw=hw*.52,cd=hd*.5,ch=16,cx=xh-dir*hw*.16,cz=-hd*.12;g.add(box(cw,ch,cd,M,cx,rt+ch/2,cz),box(cw+1,.6,cd+1,M,cx,rt+ch+.3,cz));win(cx,rt+ch*.55,cz+cd/2,'z',1,2.8,3.6);win(cx,rt+ch*.55,cz-cd/2,'z',-1,2.8,3.6);win(cx+dir*cw/2,rt+ch*.55,cz,'x',dir,2.8,3.6);
-        g.add(cyl(.7,.7,4,M_ROOF,cx-cw*.25,rt+ch+2.6,cz,12),cyl(1.1,1.1,.3,M_ROOF,cx-cw*.25,rt+ch+4.7,cz,12),box(2.6,2.2,2.6,M_ROOF,cx+cw*.22,rt+ch+1.7,cz),cyl(.08,.08,9,M_DARK,cx+cw*.4,rt+ch+5,cz+cd*.35,6))}
+      if(p.cup!=='No'){var cw=hw*.52,cd=hd*.5,ch=16,cx=xh-dir*hw*.16,cz2=-hd*.12;g.add(W(cw,ch,cd,cx,rt+ch/2,cz2),W(cw+1,.6,cd+1,cx,rt+ch+.3,cz2));win(cx,rt+ch*.55,cz2+cd/2,'z',1,2.8,3.6);win(cx,rt+ch*.55,cz2-cd/2,'z',-1,2.8,3.6);win(cx+dir*cw/2,rt+ch*.55,cz2,'x',dir,2.8,3.6);
+        g.add(cyl(.7,.7,4,M_ROOF,cx-cw*.25,rt+ch+2.6,cz2,12),cyl(1.1,1.1,.3,M_ROOF,cx-cw*.25,rt+ch+4.7,cz2,12),box(2.6,2.2,2.6,M_ROOF,cx+cw*.22,rt+ch+1.7,cz2),cyl(.08,.08,9,M_DARK,cx+cw*.4,rt+ch+5,cz2+cd*.35,6))}
       /* truck dump shed: a metal drive-through lean-to against the headhouse */
       if(p.shed!=='No'){var SM=tmat('rib',0xcdbd9c),sw=Math.max(16,Math.min(hw,30)),sd=34,sh9=18,sz=hd/2+sd/2,rf=box(sw+1.4,.4,sd+1.2,M_ROOF,xh,sh9+1.1,sz);rf.rotation.x=.055;g.add(box(sw,sh9,sd,SM,xh,sh9/2,sz),rf);
         [-1,1].forEach(function(a){g.add(box(.14,15,14,M_BLACK,xh+a*(sw/2+.04),7.5,sz),box(.2,.5,15,M_DARK,xh+a*(sw/2+.06),15.2,sz))})}}
@@ -4554,7 +4603,7 @@ $('picBtn').onclick=function(){if(!downloads){toast('Saving pictures is not avai
 var SOLID={},CIRC={bin:function(p){return p.dia/2},hbin:function(p){return p.dia/2},silo:function(p){return p.dia/2},dryer:function(p){return p.dia*.54},cyclone:function(p){return p.dia/2},polytank:function(p){return p.dia/2},tank:function(p){return p.dia/2},
   pile:function(p){return p.dia/2},ringpile:function(p){return p.dia/2},binfound:function(p){return p.dia/2},ringfooter:function(p){return p.dia/2},stack:function(p){return p.dia/2}},
   YLIFT={hbin:function(p){return p.clear},surge:function(p){return p.clear},baghouse:function(p){return p.height*.28},cyclone:function(p){return p.height*.3}},CONCSET={binfound:1,ringfooter:1,tunnel:1,wall:1};
-'bin hbin silo celev surge dryer hdryer polytank tank ringpile pile bldg quonset guardshack trailer conex mcc swgr cpanel plcpanel vfdcab ats dryx capbank xfmr subxfmr gen netrack ups lptank fueltank baghouse cyclone cleaner machine leg block wall binfound ringfooter tunnel dumpster pickup forklift loader dumptruck truck railcar graincart utv buckettruck stack blower compressor burner crane crawler rtcrane atcrane boomtruck carrydeck hauler boomlift scissor mastlift loco'.split(' ').forEach(function(k){SOLID[k]=1});
+'bin hbin silo surge dryer hdryer polytank tank ringpile pile bldg quonset guardshack trailer conex mcc swgr cpanel plcpanel vfdcab ats dryx capbank xfmr subxfmr gen netrack ups lptank fueltank baghouse cyclone cleaner machine leg block wall binfound ringfooter tunnel dumpster pickup forklift loader dumptruck truck railcar graincart utv buckettruck stack blower compressor burner crane crawler rtcrane atcrane boomtruck carrydeck hauler boomlift scissor mastlift loco'.split(' ').forEach(function(k){SOLID[k]=1});
 var MOB={},FOOT={crane:function(p){return {x0:-22.6,x1:22.5,zw:p.rig!=='In'?12.4:5.1,h:10.5}},crawler:function(){return {x0:-15.6,x1:15.6,zw:12.6,h:13}},rtcrane:function(p){return {x0:-14,x1:14,zw:p.rig!=='In'?11.6:5.8,h:11.5}},atcrane:function(p){return {x0:-32,x1:32,zw:p.rig!=='In'?23.5:10.8,h:12.5}},boomtruck:function(p){return {x0:-18.2,x1:18.6,zw:p.rig!=='In'?9.9:4.4,h:11}},carrydeck:function(){return {x0:-8.2,x1:8.2,zw:4.3,h:8.6}},buckettruck:function(){return {x0:-12.2,x1:14.6,zw:4,h:9}},boomlift:function(){return {x0:-7,x1:7,zw:4,h:8}}};
 'pickup forklift loader dumptruck truck railcar graincart utv buckettruck crane crawler rtcrane atcrane boomtruck carrydeck hauler boomlift scissor mastlift loco'.split(' ').forEach(function(k){MOB[k]=1});
 function shapeOf(it){if(!SOLID[it.type])return null;var n=nodes[it.id];if(!n||!n.visible)return null;var b=n.userData.box,p=it.p,y0=it.y+(YLIFT[it.type]?YLIFT[it.type](p):b.min.y),S={it:it,y0:y0,y1:it.y+b.max.y};
@@ -5429,11 +5478,17 @@ Array.prototype.forEach.call(document.querySelectorAll('#wbtn button[data-k]'),f
 window.addEventListener('pointermove',function(e){if(walk&&wk.look&&wk.look.id===e.pointerId){wk.yaw-=(e.clientX-wk.look.x)*.0045;wk.pitch=Math.max(-1.35,Math.min(1.35,wk.pitch-(e.clientY-wk.look.y)*.0038));wk.look.x=e.clientX;wk.look.y=e.clientY}});
 var CKEY={a:'sl',arrowleft:'sl',d:'sr',arrowright:'sr',w:'bu',arrowup:'bu',s:'bd',arrowdown:'bd',r:'hu',f:'hd',t:'to',g:'ti'};
 window.addEventListener('keyup',function(e){var m=WKEY[e.key.toLowerCase()];if(m)held[m]=0;var cm=CKEY[e.key.toLowerCase()];if(cm)copK[cm]=0});window.addEventListener('blur',function(){copK={}});
+var LIFTY={},liftTip=0;window.__wk=function(){return {wk:wk,held:held,set:setWalk,on:walk,step:function(sec){for(var t=0;t<sec;t+=.04)walkStep(.04)}}};
+/* the man lift the walker is standing in (or standing in the shaft of), if any */
+function liftAt(){for(var i=0;i<items.length;i++){var it=items[i];if(it.type!=='celev')continue;var n=nodes[it.id];if(!n||!n.visible||!n.userData.inner)continue;var b=n.userData.inner.children[0],L=b&&b.userData.lift;if(!L)continue;var v=b.localToWorld(new V3(L.x,0,L.z));if(Math.hypot(wk.x-v.x,wk.z-v.z)<1.75)return {L:L,y0:v.y,id:it.id}}return null}
 function walkStep(dt){var f=(held.f?1:0)-(held.b?1:0)-wk.jy,r=(held.r?1:0)-(held.l?1:0)+wk.jx,sp=(held.run?30:11)*dt,fx=-Math.sin(wk.yaw),fz=-Math.cos(wk.yaw),mx=(fx*f-fz*r)*sp,mz=(fz*f+fx*r)*sp,ml=Math.hypot(mx,mz);
   if(ml>.0005){var blk=function(ax,az){var l=Math.hypot(ax,az);if(l<1e-5)return true;var hs=[1.8,4.4],i;ray.camera=cam;for(i=0;i<hs.length;i++){ray.set(new V3(wk.x,wk.fy+hs[i],wk.z),new V3(ax/l,0,az/l));if(solidHit(ray.intersectObjects(world.children,true),l+1.3))return true}return false};if(wk.ghost||!blk(mx,mz)){wk.x+=mx;wk.z+=mz}else if(!blk(mx,0))wk.x+=mx;else if(!blk(0,mz))wk.z+=mz}
-  if(held.up)wk.fy+=16*dt;else if(held.down)wk.fy=Math.max(0,wk.fy-16*dt);
+  var LF=wk.ghost?null:liftAt(),rode=false;if(LF){var L9=LF.L,car=L9.car,lo=L9.stops[0],hi=L9.stops[L9.stops.length-1],cy=car.position.y+LF.y0;
+    if(Math.abs(wk.fy-cy)<1.3){rode=true;var dv=held.up?1:held.down?-1:0;if(dv)car.position.y=Math.max(lo,Math.min(hi,car.position.y+dv*12*dt));else{/* let go between floors: settle onto the nearest one */var ns9=lo,bd=1e9;L9.stops.forEach(function(s){if(Math.abs(s-car.position.y)<bd){bd=Math.abs(s-car.position.y);ns9=s}});if(bd<3)car.position.y+=Math.max(-4*dt,Math.min(4*dt,ns9-car.position.y))}wk.fy=car.position.y+LF.y0;if(Date.now()-liftTip>60000){liftTip=Date.now();toast('Man lift: hold Up or Down to ride. Let go near a floor and it stops there.')}}
+    else{/* standing in the shaft on another floor: the car comes to you */var tg=Math.max(lo,Math.min(hi,wk.fy-LF.y0)),dd=tg-car.position.y;car.position.y+=Math.max(-14*dt,Math.min(14*dt,dd))}LIFTY[LF.id]=car.position.y;car.updateMatrixWorld(true)}
+  if(rode){}else if(held.up)wk.fy+=16*dt;else if(held.down)wk.fy=Math.max(0,wk.fy-16*dt);
   if(++wk.tick%3===0||ml>.0005){ray.camera=cam;ray.set(new V3(wk.x,wk.fy+3.2,wk.z),dn);var h=solidHit(ray.intersectObjects(world.children,true),1e4);wk.floor=h?Math.max(0,h.point.y):0}
-  if(!held.up&&!held.down){if(wk.floor>wk.fy)wk.fy=Math.min(wk.floor,wk.fy+22*dt);else wk.fy=Math.max(wk.floor,wk.fy-34*dt)}
+  if(rode){}else if(!held.up&&!held.down){if(wk.floor>wk.fy)wk.fy=Math.min(wk.floor,wk.fy+22*dt);else wk.fy=Math.max(wk.floor,wk.fy-34*dt)}
   cam.position.set(wk.x,wk.fy+5.6,wk.z);cam.rotation.set(wk.pitch,wk.yaw,0,'YXZ');controls.target.set(wk.x+fx*10,wk.fy,wk.z+fz*10)}
 
 /* ---------- run mode: start, stop and watch the grain move ---------- */
