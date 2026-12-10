@@ -17,3 +17,39 @@ grass.jpg  <-  Grass004
 dirt.jpg  <-  Ground103
 mud.jpg  <-  Ground109
 sand.jpg  <-  Ground093C
+cor3.jpg  <-  CorrugatedSteel003
+cor3_n.jpg  <-  CorrugatedSteel003 (normal map)
+cor4.jpg  <-  CorrugatedSteel004
+cor4_n.jpg  <-  CorrugatedSteel004 (normal map)
+cor2.jpg  <-  CorrugatedSteel002
+cor2_n.jpg  <-  CorrugatedSteel002 (normal map)
+cor7a.jpg  <-  CorrugatedSteel007A
+cor7a_n.jpg  <-  CorrugatedSteel007A (normal map)
+cor7b.jpg  <-  CorrugatedSteel007B
+cor7b_n.jpg  <-  CorrugatedSteel007B (normal map)
+cor7c.jpg  <-  CorrugatedSteel007C
+cor7c_n.jpg  <-  CorrugatedSteel007C (normal map)
+cor9.jpg  <-  CorrugatedSteel009
+cor9_n.jpg  <-  CorrugatedSteel009 (normal map)
+mplr.jpg  <-  MetalPlates010
+mplr_n.jpg  <-  MetalPlates010 (normal map)
+pchip.jpg  <-  PaintedMetal012
+pchip_n.jpg  <-  PaintedMetal012 (normal map)
+mbr.jpg  <-  Metal009
+mzn.jpg  <-  Metal041A
+mznr.jpg  <-  Metal041B
+mblk.jpg  <-  Metal046A
+mrs.jpg  <-  Metal053B
+rustd.jpg  <-  Rust004
+c7.jpg  <-  Concrete007
+c7_n.jpg  <-  Concrete007 (normal map)
+c16.jpg  <-  Concrete016
+c23.jpg  <-  Concrete023
+c25.jpg  <-  Concrete025
+c25_n.jpg  <-  Concrete025 (normal map)
+c28.jpg  <-  Concrete028
+c28_n.jpg  <-  Concrete028 (normal map)
+c36.jpg  <-  Concrete036
+c44.jpg  <-  Concrete044B
+c45.jpg  <-  Concrete045
+c45_n.jpg  <-  Concrete045 (normal map)
