@@ -1721,8 +1721,8 @@ function liftBuild(g,lxL,lzL,stops,dir,it){var lt=stops[stops.length-1],b0=stops
   [1.1,2.3,3.6].forEach(function(y){C.add(box(3.5,.09,.09,M_YEL,0,y,-cs*.96),box(.09,.09,3.5,M_YEL,-dir*cs*.96,y,0),box(.09,.09,3.5,M_YEL,dir*cs*.96,y,0))});C.add(box(3.5,.5,.06,M_YEL,0,.25,-cs*.96),box(.5,.9,.3,M_DARK,-dir*cs*.8,3.9,-cs*.7),box(.2,.2,.12,mat(0x2a8a3a,.5),-dir*cs*.8,4.1,-cs*.7+.17),box(.2,.2,.12,mat(0xb3261e,.5),-dir*cs*.8,3.75,-cs*.7+.17));
   var y0=(typeof LIFTY!=='undefined'&&it&&LIFTY[it.id]!=null)?LIFTY[it.id]:b0;C.position.set(lxL,Math.max(b0,Math.min(lt,y0)),lzL);g.add(C);g.userData.lift={x:lxL,z:lzL,stops:stops,car:C}}
 /* concrete elevator: one place that works out its sizes, so the drawing, the capacity and the fill point agree */
-function celevDim(p){var n=Math.max(1,Math.round(+p.n||1)),two=p.rows!=='One row',d=Math.max(10,+p.dia||25),sp=d*.97,H=Math.max(30,+p.height||120),Ls=(n-1)*sp+d,hs=p.house!=='None',hw=hs?Math.max(12,+p.hw||30):0,dir=p.house==='At the right end'?1:-1,D=two?sp+d:d,hd=two?D:Math.max(d,22),xb=hs?-dir*(hw-.3)/2:0,gal=p.gal!=='No',gh=gal?Math.max(8,+p.galh||12):0;
-  return {n:n,two:two,d:d,sp:sp,H:H,Ls:Ls,hs:hs,hw:hw,dir:dir,D:D,hd:hd,xb:xb,xh:xb+dir*(Ls/2+hw/2-.3),HT:H+Math.max(10,+p.hh||45),gal:gal,gh:gh,gw:two?d*.95:d*.62,zs:two?[-sp/2,sp/2]:[0]}}
+function celevDim(p){var n=Math.max(1,Math.round(+p.n||1)),two=p.rows!=='One row',d=Math.max(10,+p.dia||25),sp=d*.97,H=Math.max(30,+p.height||120),Ls=(n-1)*sp+d,hs=p.house!=='None',hw=hs?Math.max(12,+p.hw||30):0,dir=p.house==='At the right end'?1:-1,D=two?sp+d:d,hd=two?D:Math.max(d,22),xb=hs?-dir*(hw-.3)/2:0,gal=p.gal!=='No',gh=gal?Math.max(8,+p.galh||12):0,F=Math.max(0,Math.min(12,+p.foot||0));
+  return {F:F,n:n,two:two,d:d,sp:sp,H:H,Ls:Ls,hs:hs,hw:hw,dir:dir,D:D,hd:hd,xb:xb,xh:xb+dir*(Ls/2+hw/2-.3),HT:H+Math.max(10,+p.hh||45),gal:gal,gh:gh,gw:two?d*.95:d*.62,zs:two?[-sp/2,sp/2]:[0]}}
 var CAT={
 leg:{name:'Bucket elevator leg',cat:'Elevating',tag:'LEG',fin:'galv',
   p:{hp:{l:'Motor',u:'hp',v:50,s:5,min:0},height:{l:'Height',v:110,s:5,min:20},width:{l:'Head width',v:6,s:.5,min:2},cage:{l:'Ladder',v:'Caged',opts:['Caged','Rungs only','Switchback, caged','Switchback, rungs only','No ladder']},lsec:{l:'Switchback section',v:30,s:5,min:10},sshape:{l:'Head spout',v:'Round',opts:['Round','Square']},sdia:{l:'Head spout size',u:'in',v:12,s:2,min:6}},
@@ -1938,6 +1938,7 @@ manlift:{name:'Man lift (ride it in walk view)',cat:'Platforms & stairs',tag:'LI
   build:function(p,M,it){var g=new T.Group(),H=Math.max(8,+p.height||100),st=[0],e=+p.every||0,y;if(e>=6)for(y=e;y<H-3;y+=e)st.push(y);st.push(H);liftBuild(g,0,0,st,1,it);return g}},
 celev:{name:'Concrete elevator (silos and headhouse)',cat:'Storage',tag:'ELEV',fin:'conc',tex:'concs',
   p:{n:{l:'Silos in each row',u:'',v:8,s:1,min:1},rows:{l:'Rows of silos',v:'Two rows',opts:['One row','Two rows']},dia:{l:'Silo diameter',v:25,s:1,min:10},height:{l:'Silo height',v:120,s:5,min:30},
+     foot:{l:'Raised concrete footing (0 = sits at grade)',v:0,s:.5,min:0,max:12},footo:{l:'Footing sticks out past the walls',v:.5,s:.25,min:0,max:4,when:function(p){return p.foot>0}},fstep:{l:'Steps up to the walk-in door',v:'Straight out from the door',opts:['Straight out from the door','Along the wall','None'],when:function(p){return p.foot>0&&p.house!=='None'}},
      under:{l:'Open level under the tanks (0 = tanks go to the ground)',v:9,s:1,min:0,max:20},bbelt:{l:'Belt conveyor underneath',v:'Yes',opts:['Yes','No'],when:function(p){return p.under>=6}},bboff:{l:'Bottom belt: move off centre',v:0,s:.5,min:-40,max:40,when:function(p){return p.under>=6&&p.bbelt!=='No'}},
      rail:{l:'Handrails on the silo roof',v:'Yes',opts:['Yes','No']},
      house:{l:'Headhouse',v:'At the left end',opts:['At the left end','At the right end','None']},hw:{l:'Headhouse width',v:30,s:2,min:12,when:function(p){return p.house!=='None'}},hh:{l:'Headhouse height above the silos',v:45,s:5,min:10,when:function(p){return p.house!=='None'}},
@@ -2038,9 +2039,19 @@ celev:{name:'Concrete elevator (silos and headhouse)',cat:'Storage',tag:'ELEV',f
       var rt=HT+1.4,R9=new T.Group();R9.position.set(xh,0,0);rails(R9,hw-.6,hd-.6,rt,true);g.add(R9);
       if(p.cup!=='No'){var cw=hw*.52,cd=hd*.5,ch=16,cx=xh-dir*hw*.16,cz2=-hd*.12;g.add(W(cw,ch,cd,cx,rt+ch/2,cz2),W(cw+1,.6,cd+1,cx,rt+ch+.3,cz2));win(cx,rt+ch*.55,cz2+cd/2,'z',1,2.8,3.6);win(cx,rt+ch*.55,cz2-cd/2,'z',-1,2.8,3.6);win(cx+dir*cw/2,rt+ch*.55,cz2,'x',dir,2.8,3.6);
         g.add(cyl(.7,.7,4,M_ROOF,cx-cw*.25,rt+ch+2.6,cz2,12),cyl(1.1,1.1,.3,M_ROOF,cx-cw*.25,rt+ch+4.7,cz2,12),box(2.6,2.2,2.6,M_ROOF,cx+cw*.22,rt+ch+1.7,cz2),cyl(.08,.08,9,M_DARK,cx+cw*.4,rt+ch+5,cz2+cd*.35,6))}
-      /* truck dump shed: a metal drive-through lean-to against the headhouse */
-      if(p.shed!=='No'){var SM=tmat('rib',0xcdbd9c),sw=Math.max(16,Math.min(hw,30)),sd=34,sh9=18,sz=hd/2+sd/2,rf=box(sw+1.4,.4,sd+1.2,M_ROOF,xh,sh9+1.1,sz);rf.rotation.x=.055;g.add(box(sw,sh9,sd,SM,xh,sh9/2,sz),rf);
-        [-1,1].forEach(function(a){g.add(box(.14,15,14,M_BLACK,xh+a*(sw/2+.04),7.5,sz),box(.2,.5,15,M_DARK,xh+a*(sw/2+.06),15.2,sz))})}}
+      /* truck dump shed: a metal drive-through lean-to against the headhouse (stays at grade for the trucks) */
+      if(p.shed!=='No'){var SG=new T.Group();SG.userData.grade=1;var SM=tmat('rib',0xcdbd9c),sw=Math.max(16,Math.min(hw,30)),sd=34,sh9=18,sz=hd/2+sd/2,rf=box(sw+1.4,.4,sd+1.2,M_ROOF,xh,sh9+1.1,sz);rf.rotation.x=.055;SG.add(box(sw,sh9,sd,SM,xh,sh9/2,sz),rf);
+        [-1,1].forEach(function(a){SG.add(box(.14,15,14,M_BLACK,xh+a*(sw/2+.04),7.5,sz),box(.2,.5,15,M_DARK,xh+a*(sw/2+.06),15.2,sz))});g.add(SG)}}
+    /* raised footing: everything above sits up on a concrete base, with steps up to the walk-in door */
+    var F=q.F;if(F>0){g.children.forEach(function(c){if(!c.userData.grade)c.position.y+=F});if(g.userData.lift){g.userData.lift.stops=g.userData.lift.stops.map(function(v){return v+F});g.userData.lift.off=F}
+      var FG=new T.Group(),fo=Math.max(0,Math.min(4,+p.footo||0));FG.userData.grade=1;CS.forEach(function(c){FG.add(cyl(r+fo,r+fo,F,M_CONC,c[0],F/2,c[1],44))});if(q.two)FG.add(box(Math.max(1,q.Ls-d),F,q.sp,M_CONC,q.xb,F/2,0));
+      if(q.hs){FG.add(box(q.hw+2*fo,F,q.hd+2*fo,M_CONC,q.xh,F/2,0));
+        if(p.fstep!=='None'){var dir2=q.dir,xe2=q.xh+dir2*q.hw/2,dz2=(p.oproom==='Back, outer end'?1:-1)*q.hd*.25,R2=F+.3,ns2=Math.max(1,Math.ceil(R2/.62)),rs=R2/ns2,SWd=4.6,LD=4.2,along=p.fstep==='Along the wall',k2;
+          /* landing at the door, then the flight */FG.add(box(LD,R2,SWd,M_CONC,xe2+dir2*(fo+LD/2),R2/2,dz2));var P0,P1;
+          for(k2=1;k2<ns2;k2++){var h2=R2-k2*rs,st2=along?box(SWd*.9,h2,.95,M_CONC,xe2+dir2*(fo+LD/2),h2/2,dz2-(SWd/2+(k2-.5)*.95)):box(.95,h2,SWd,M_CONC,xe2+dir2*(fo+LD+(k2-.5)*.95),h2/2,dz2);FG.add(st2)}
+          var run2=(ns2-1)*.95,ox2=xe2+dir2*fo;if(along){/* rail on the outside of the landing and down the outside of the flight */rail(FG,new V3(ox2+dir2*LD,R2,dz2+SWd/2),new V3(ox2+dir2*LD,R2,dz2-SWd/2));rail(FG,new V3(ox2,R2,dz2+SWd/2),new V3(ox2+dir2*LD,R2,dz2+SWd/2));if(run2>.5)rail(FG,new V3(ox2+dir2*LD,R2,dz2-SWd/2),new V3(ox2+dir2*LD,rs,dz2-SWd/2-run2))}
+          else{[-1,1].forEach(function(s2){rail(FG,new V3(ox2,R2,dz2+s2*SWd/2),new V3(ox2+dir2*LD,R2,dz2+s2*SWd/2));if(run2>.5)rail(FG,new V3(ox2+dir2*LD,R2,dz2+s2*SWd/2),new V3(ox2+dir2*(LD+run2),rs,dz2+s2*SWd/2))})}}}
+      g.add(FG)}
     return g}},
 silo:{name:'Concrete silo',cat:'Storage',tag:'SILO',fin:'conc',tex:'conc',
   p:{dia:{l:'Diameter',v:30,s:2,min:8},height:{l:'Height',v:120,s:5,min:20}},
@@ -3493,7 +3504,7 @@ var PORTS={
  bin:function(p){var r=p.dia/2;return [[0,p.eave+r*.52+.8,0],[0,0,0]]},
  hbin:function(p){var r=p.dia/2;return [[0,p.clear+r*.95+p.eave+r*.52+.8,0],[0,p.clear,0]]},
  silo:function(p){return [[0,p.height+13,0]]},
- celev:function(p){var q=celevDim(p);return [[q.xb,q.H+.9+(q.gal?q.gh+.6:0),0]]},
+ celev:function(p){var q=celevDim(p);return [[q.xb,q.F+q.H+.9+(q.gal?q.gh+.6:0),0]]},
  dryer:function(p){return [[0,p.height+.8,0]]},
  surge:function(p){return [[0,p.clear+p.size*.55+p.height,0],[0,p.clear,0]]},
  pit:function(){return [[0,0,0]]},
@@ -4107,7 +4118,7 @@ function drawProps(){var P=$('props'),ids=selIds();P.textContent='';if(measuring
     W9.forEach(function(q){var o=el('option','',q[1]);o.value=q[0];if(q[0]===celevWhere)o.selected=true;rs9.appendChild(o)});rs9.onchange=function(){celevWhere=rs9.value};rr9.appendChild(rl9);rr9.appendChild(rs9);P.appendChild(rr9);
     var mk9=function(kind){var wh=rs9.value,n9=items.filter(function(o){return o.inCe===it.id}).length,op=kind==='op',L=op?12:16,Wd=op?10:12,Hh=op?9:10,lx,lz,ly=.3,st=(n9%4)*(L+2);
       if(wh==='h0'){/* front corner by the silos, clear of the built-in operator room */lx=cq9.xh-cq9.dir*(cq9.hw/2-2-L/2);lz=cq9.hd/2-2-Wd/2-(n9%2)*(Wd+1)}else if(wh==='u'){Hh=Math.max(7,Math.min(Hh,Math.floor(cu9-1)));lx=cq9.xb-cq9.Ls/2+cq9.d+st;lz=cq9.two?cq9.sp/2+2:3;ly=.3}else if(wh==='g'){L=Math.min(L,12);Wd=Math.max(6,Math.min(Wd,Math.floor(cq9.gw/2-2)));Hh=Math.max(7,Math.min(Hh,Math.floor(cq9.gh-1)));lx=cq9.xb+st-L;lz=cq9.gw/2-1-Wd/2;ly=cq9.H+.9}else if(wh==='hg'){lx=cq9.xh;lz=cq9.hd/2-2-Wd/2-(n9%2)*(Wd+1);ly=cq9.H+.9}else{lx=cq9.xb-cq9.Ls/2+L+st;lz=cq9.D/2+Wd/2+6;ly=0}
-      var a9=rad(it.rot||0),c9=Math.cos(a9),s9=Math.sin(a9),b=newItem('croom',it.x,it.z);b.x=rnd(it.x+lx*c9+lz*s9);b.z=rnd(it.z-lx*s9+lz*c9);b.y=rnd(it.y+ly);b.rot=it.rot||0;
+      var a9=rad(it.rot||0),c9=Math.cos(a9),s9=Math.sin(a9),b=newItem('croom',it.x,it.z);b.x=rnd(it.x+lx*c9+lz*s9);b.z=rnd(it.z-lx*s9+lz*c9);b.y=rnd(it.y+ly+(wh==='o'?0:cq9.F));b.rot=it.rot||0;
       Object.assign(b.p,{length:L,width:Wd,height:Hh,pad:4,apron:0,trench:'None',frame:'None',ceil:'Lay-in grid with lights',ceilh:Math.max(7,Hh-1),show:'Front wall off'});var k9=items.filter(function(o){return o.type==='croom'&&String(o.label||'').indexOf(op?'OP ROOM':'ELEC ROOM')===0}).length+1;b.label=(op?'OP ROOM ':'ELEC ROOM ')+k9;b.inCe=it.id;
       items.push(b);makeNode(b);select([b.id]);commit();toast((op?'Operator room':'Electrical room')+' added. It is its own part now: drag it where it goes, change its size in its settings, and add panels and gear inside it like any control room.')};
     var ra9=el('div','acts'),rb1=el('button','go','Add an operator room'),rb2=el('button','go','Add an electrical room');rb1.id='ce-op';rb2.id='ce-el';rb1.onclick=function(){mk9('op')};rb2.onclick=function(){mk9('el')};ra9.appendChild(rb1);ra9.appendChild(rb2);P.appendChild(ra9);
@@ -4676,7 +4687,7 @@ var MOB={},FOOT={crane:function(p){return {x0:-22.6,x1:22.5,zw:p.rig!=='In'?12.4
 'pickup forklift loader dumptruck truck railcar graincart utv buckettruck crane crawler rtcrane atcrane boomtruck carrydeck hauler boomlift scissor mastlift loco'.split(' ').forEach(function(k){MOB[k]=1});
 function shapeOf(it){if(!SOLID[it.type])return null;var n=nodes[it.id];if(!n||!n.visible)return null;var b=n.userData.box,p=it.p,y0=it.y+(YLIFT[it.type]?YLIFT[it.type](p):b.min.y),S={it:it,y0:y0,y1:it.y+b.max.y};
   if(CIRC[it.type]){S.r=CIRC[it.type](p);S.x=it.x;S.z=it.z;return S}var a=rad(it.rot||0),c=Math.cos(a),sn=Math.sin(a),lx=(b.min.x+b.max.x)/2,lz=(b.min.z+b.max.z)/2;S.hx=(b.max.x-b.min.x)/2;S.hz=(b.max.z-b.min.z)/2;
-  if(it.type==='leg'){lx=0;lz=0;S.hx=p.width*.64;S.hz=p.width*.3}if(it.type==='celev'){var cq=celevDim(p);lx=cq.xb;lz=0;S.hx=cq.Ls/2;S.hz=cq.D/2;S.y1=it.y+cq.H+1;var cu=Math.max(0,Math.min(20,+p.under||0));if(cu>=6)S.y0=it.y+cu}if(FOOT[it.type]){var ft=FOOT[it.type](p);lx=(ft.x0+ft.x1)/2;lz=0;S.hx=(ft.x1-ft.x0)/2;S.hz=ft.zw;S.y0=it.y;S.y1=it.y+ft.h}S.x=it.x+lx*c+lz*sn;S.z=it.z-lx*sn+lz*c;S.ux=c;S.uz=-sn;S.vx=sn;S.vz=c;return S}
+  if(it.type==='leg'){lx=0;lz=0;S.hx=p.width*.64;S.hz=p.width*.3}if(it.type==='celev'){var cq=celevDim(p);lx=cq.xb;lz=0;S.hx=cq.Ls/2;S.hz=cq.D/2;S.y1=it.y+cq.F+cq.H+1;var cu=Math.max(0,Math.min(20,+p.under||0));if(cu>=6)S.y0=it.y+cq.F+cu}if(FOOT[it.type]){var ft=FOOT[it.type](p);lx=(ft.x0+ft.x1)/2;lz=0;S.hx=(ft.x1-ft.x0)/2;S.hz=ft.zw;S.y0=it.y;S.y1=it.y+ft.h}S.x=it.x+lx*c+lz*sn;S.z=it.z-lx*sn+lz*c;S.ux=c;S.uz=-sn;S.vx=sn;S.vz=c;return S}
 function gapOf(A,B){if(Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0)<.1)return Infinity;var dx=B.x-A.x,dz=B.z-A.z;if(A.r&&B.r)return Math.hypot(dx,dz)-A.r-B.r;
   if(A.r||B.r){var C=A.r?A:B,O=A.r?B:A,ex=C.x-O.x,ez=C.z-O.z,qx=Math.abs(ex*O.ux+ez*O.uz)-O.hx,qz=Math.abs(ex*O.vx+ez*O.vz)-O.hz;return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-C.r}
   var best=-Infinity;[[A.ux,A.uz],[A.vx,A.vz],[B.ux,B.uz],[B.vx,B.vz]].forEach(function(ax){var rA=A.hx*Math.abs(A.ux*ax[0]+A.uz*ax[1])+A.hz*Math.abs(A.vx*ax[0]+A.vz*ax[1]),rB=B.hx*Math.abs(B.ux*ax[0]+B.uz*ax[1])+B.hz*Math.abs(B.vx*ax[0]+B.vz*ax[1]);best=Math.max(best,Math.abs(dx*ax[0]+dz*ax[1])-rA-rB)});return best}
@@ -5554,7 +5565,7 @@ function walkStep(dt){var f=(held.f?1:0)-(held.b?1:0)-wk.jy,r=(held.r?1:0)-(held
   if(ml>.0005){var blk=function(ax,az){var l=Math.hypot(ax,az);if(l<1e-5)return true;var hs=[1.8,4.4],i;ray.camera=cam;for(i=0;i<hs.length;i++){ray.set(new V3(wk.x,wk.fy+hs[i],wk.z),new V3(ax/l,0,az/l));if(solidHit(ray.intersectObjects(world.children,true),l+1.3))return true}return false};if(wk.ghost||!blk(mx,mz)){wk.x+=mx;wk.z+=mz}else if(!blk(mx,0))wk.x+=mx;else if(!blk(0,mz))wk.z+=mz}
   var LF=wk.ghost?null:liftAt(),rode=false;if(LF){var L9=LF.L,car=L9.car,lo=L9.stops[0],hi=L9.stops[L9.stops.length-1],cy=car.position.y+LF.y0;
     if(Math.abs(wk.fy-cy)<1.3){rode=true;var dv=held.up?1:held.down?-1:0;if(dv)car.position.y=Math.max(lo,Math.min(hi,car.position.y+dv*12*dt));else{/* let go between floors: settle onto the nearest one */var ns9=lo,bd=1e9;L9.stops.forEach(function(s){if(Math.abs(s-car.position.y)<bd){bd=Math.abs(s-car.position.y);ns9=s}});if(bd<3)car.position.y+=Math.max(-4*dt,Math.min(4*dt,ns9-car.position.y))}wk.fy=car.position.y+LF.y0;if(Date.now()-liftTip>60000){liftTip=Date.now();toast('Man lift: hold Up or Down to ride. Let go near a floor and it stops there.')}}
-    else{/* standing in the shaft on another floor: the car comes to you */var tg=Math.max(lo,Math.min(hi,wk.fy-LF.y0)),dd=tg-car.position.y;car.position.y+=Math.max(-14*dt,Math.min(14*dt,dd))}LIFTY[LF.id]=car.position.y;car.updateMatrixWorld(true)}
+    else{/* standing in the shaft on another floor: the car comes to you */var tg=Math.max(lo,Math.min(hi,wk.fy-LF.y0)),dd=tg-car.position.y;car.position.y+=Math.max(-14*dt,Math.min(14*dt,dd))}LIFTY[LF.id]=car.position.y-(L9.off||0);car.updateMatrixWorld(true)}
   if(rode){}else if(held.up)wk.fy+=16*dt;else if(held.down)wk.fy=Math.max(0,wk.fy-16*dt);
   if(++wk.tick%3===0||ml>.0005){ray.camera=cam;ray.set(new V3(wk.x,wk.fy+3.2,wk.z),dn);var h=solidHit(ray.intersectObjects(world.children,true),1e4);wk.floor=h?Math.max(0,h.point.y):0}
   if(rode){}else if(!held.up&&!held.down){if(wk.floor>wk.fy)wk.fy=Math.min(wk.floor,wk.fy+22*dt);else wk.fy=Math.max(wk.floor,wk.fy-34*dt)}
