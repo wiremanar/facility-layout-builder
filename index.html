@@ -327,6 +327,19 @@ aside{background:var(--panel);overflow-y:auto;flex:none}
     <div class="line"><button id="stlBtn" class="go">Steel list (cuts, grating, handrail)</button></div>
     <div class="line"><button id="hmiBtn" class="go">HMI screen builder (C-more style)</button></div>
     <div class="line"><button id="elecBtn" class="go">Electrician: run the pipe for every motor</button></div>
+    <h3 style="margin:14px 0 4px">3D print</h3>
+    <p>Makes one STL file your slicer opens, sized to fit the printer bed. Steel too thin to print is thickened. Hide a layer first to leave it out. People, labels and buried conduit are left out.</p>
+    <div class="row"><label for="p3-bed">Printer</label><select id="p3-bed"><option value="n4">Neptune 4 / 4 Pro (225 x 225 x 265 mm)</option><option value="n4p">Neptune 4 Plus (320 x 320 x 385 mm)</option><option value="n4m">Neptune 4 Max (420 x 420 x 480 mm)</option><option value="c">Other bed size</option></select></div>
+    <div class="row" id="p3-cus" style="display:none"><label>Bed wide, deep, tall (mm)</label><span style="display:flex;gap:4px"><input id="p3-bx" type="number" min="50" value="225" style="width:33%" aria-label="Bed width, mm"><input id="p3-by" type="number" min="50" value="225" style="width:33%" aria-label="Bed depth, mm"><input id="p3-bz" type="number" min="50" value="265" style="width:33%" aria-label="Bed height, mm"></span></div>
+    <div class="row"><label for="p3-what">What to print</label><select id="p3-what"><option value="all">The whole drawing</option><option value="sel">Only the parts I have selected</option></select></div>
+    <div class="row"><label for="p3-sc">Size</label><select id="p3-sc"><option value="fit">Biggest that fits the bed</option><option value="48">1:48 (O scale)</option><option value="64">1:64</option><option value="87">1:87 (HO scale)</option><option value="100">1:100</option><option value="150">1:150</option><option value="160">1:160 (N scale)</option><option value="200">1:200</option><option value="250">1:250</option><option value="300">1:300</option><option value="400">1:400</option><option value="500">1:500</option><option value="1000">1:1000</option><option value="c">Other scale</option></select></div>
+    <div class="row" id="p3-ncus" style="display:none"><label for="p3-n">Scale, 1 to</label><input id="p3-n" type="number" min="1" step="1" value="150"></div>
+    <div class="row" id="p3-bigr" style="display:none"><label for="p3-big">If it is bigger than the bed</label><select id="p3-big"><option value="split">Split it into bed-size pieces (one zip)</option><option value="one">One file, I will cut it in the slicer</option></select></div>
+    <div class="row"><label for="p3-thin">Thin pieces (rails, ladders, bracing)</label><select id="p3-thin"><option value="fat">Thicken so they print</option><option value="drop">Leave them out</option><option value="keep">Leave as drawn</option></select></div>
+    <div class="row"><label for="p3-min">Thinnest piece to print, mm <i>(0.8 = two passes of a 0.4 nozzle)</i></label><input id="p3-min" type="number" min="0.3" max="5" step="0.1" value="0.8"></div>
+    <label class="chk"><input id="p3-base" type="checkbox" checked> Base plate under it, so it prints as one piece</label>
+    <div class="line"><button id="p3-chk">Check the size</button><button id="p3-go" class="go">Make the 3D print file</button></div>
+    <p id="p3-info" aria-live="polite"></p>
     <h3 style="margin:14px 0 4px">Build from a print</h3>
     <p>Pick a site plan or general arrangement sheet (PDF, JPG or PNG). Claude reads it, places the bins, legs, drags and buildings it can find, and lays the print on the ground under them so you can check and adjust.</p>
     <div class="row"><label for="bpW">Real width of the whole sheet, ft (blank = read the scale)</label><input id="bpW" type="number" min="0" step="10" placeholder="auto"></div>
@@ -6528,6 +6541,146 @@ function saveDrawing(){var txt=exportText(),fn=fileBase()+'-layout.json',cur=sto
   if(window.showSaveFilePicker&&dwgTop()){var h0=dwgH[cur];(h0?Promise.resolve(h0):window.showSaveFilePicker({suggestedName:fn,types:DWGT})).then(function(h){dwgH[cur]=h;return h.createWritable().then(function(w){return w.write(txt).then(function(){return w.close()})}).then(function(){toast('Drawing saved to '+h.name+(h0?'':'. Save again any time and it updates that same file.'))})}).catch(function(e){if(quit(e))return;delete dwgH[cur];chain(0)});return}
   chain(0)}
 function openDrawing(){if(window.showOpenFilePicker&&dwgTop()){window.showOpenFilePicker({types:DWGT}).then(function(hs){return hs[0].getFile().then(function(fl){return fl.text()}).then(function(t){var was=store.cur;importText(t);if(store.cur!==was)dwgH[store.cur]=hs[0]})}).catch(function(e){if(e&&e.name==='AbortError')return;$('impFile').click()});return}$('impFile').click()}
+/* 3D print file: turns the drawing (or only the selected parts) into one STL in millimetres, Z up, scaled for the printer bed. Thin steel is fattened to a printable size, open skins get a wall thickness, and a base plate ties it all together. Nothing in the drawing is changed. */
+var P3BED={n4:[225,225,265],n4p:[320,320,385],n4m:[420,420,480]};
+function p3Eig(c){var a=[[c[0],c[1],c[2]],[c[1],c[3],c[4]],[c[2],c[4],c[5]]],v=[[1,0,0],[0,1,0],[0,0,1]],s,p,q,i;
+  for(s=0;s<14;s++){if(Math.abs(a[0][1])+Math.abs(a[0][2])+Math.abs(a[1][2])<1e-13)break;
+    for(p=0;p<2;p++)for(q=p+1;q<3;q++){if(Math.abs(a[p][q])<1e-16)continue;var th=(a[q][q]-a[p][p])/(2*a[p][q]),t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)),cs=1/Math.sqrt(t*t+1),sn=t*cs;
+      for(i=0;i<3;i++){var aip=a[i][p],aiq=a[i][q];a[i][p]=cs*aip-sn*aiq;a[i][q]=sn*aip+cs*aiq}
+      for(i=0;i<3;i++){var api=a[p][i],aqi=a[q][i];a[p][i]=cs*api-sn*aqi;a[q][i]=sn*api+cs*aqi}
+      for(i=0;i<3;i++){var vip=v[i][p],viq=v[i][q];v[i][p]=cs*vip-sn*viq;v[i][q]=sn*vip+cs*viq}}}
+  return [[v[0][0],v[1][0],v[2][0]],[v[0][1],v[1][1],v[2][1]],[v[0][2],v[1][2],v[2][2]]]}
+function p3Put(out,ax,ay,az,bx,by,bz,cx,cy,cz){if(out.n+9>out.a.length){var b=new Float32Array(out.a.length*2);b.set(out.a);out.a=b}var a=out.a,n=out.n;a[n]=ax;a[n+1]=ay;a[n+2]=az;a[n+3]=bx;a[n+4]=by;a[n+5]=bz;a[n+6]=cx;a[n+7]=cy;a[n+8]=cz;out.n=n+9}
+/* one mesh: weld its corners, split it into connected pieces, then fatten, wall up or leave out each piece */
+function p3Mesh(g,M,soft,S,o,out,st){var pa=g.attributes.position,ix=g.index,nv=pa.count,n=ix?ix.count:nv,i,j,k,v=new V3();if(nv<3||n<3)return;
+  var d0=g.drawRange&&isFinite(g.drawRange.count)?g.drawRange:null,i0=d0?d0.start:0,i1=d0?Math.min(n,d0.start+d0.count):n;
+  var P=new Float64Array(nv*3),mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];
+  for(i=0;i<nv;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);if(!isFinite(v.x+v.y+v.z)){v.set(0,0,0)}P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;if(v.x<mn[0])mn[0]=v.x;if(v.y<mn[1])mn[1]=v.y;if(v.z<mn[2])mn[2]=v.z;if(v.x>mx[0])mx[0]=v.x;if(v.y>mx[1])mx[1]=v.y;if(v.z>mx[2])mx[2]=v.z}
+  var ext=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);if(!(ext>0))return;var q=131071/ext,mp=new Map(),id=new Int32Array(nv),W=[],nw=0;
+  for(i=0;i<nv;i++){k=(Math.round((P[i*3]-mn[0])*q)*131072+Math.round((P[i*3+1]-mn[1])*q))*131072+Math.round((P[i*3+2]-mn[2])*q);j=mp.get(k);if(j===undefined){j=nw++;mp.set(k,j);W.push(P[i*3],P[i*3+1],P[i*3+2])}id[i]=j}
+  mp=null;P=null;var flip=M.determinant()<0,TR=[],a,b,c,par=new Int32Array(nw);for(i=0;i<nw;i++)par[i]=i;
+  var find=function(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  for(i=i0;i+2<i1;i+=3){a=id[ix?ix.getX(i):i];b=id[ix?ix.getX(i+1):i+1];c=id[ix?ix.getX(i+2):i+2];if(a===b||b===c||a===c)continue;if(flip){j=b;b=c;c=j}TR.push(a,b,c);a=find(a);b=find(b);c=find(c);if(b!==a)par[b]=a;if(c!==a)par[find(c)]=a}
+  var C=new Map();for(i=0;i<TR.length;i+=3){k=find(TR[i]);j=C.get(k);if(!j){j=[];C.set(k,j)}j.push(i)}
+  var mark=new Int32Array(nw).fill(-1),ci=0,X=new Float64Array(nw*3),NR=null;
+  C.forEach(function(L){ci++;st.pieces++;var vs=[],E=new Map(),t,e,cx=0,cy=0,cz=0,u,w,key;
+    for(t=0;t<L.length;t++){for(e=0;e<3;e++){u=TR[L[t]+e];w=TR[L[t]+(e+1)%3];if(mark[u]!==ci){mark[u]=ci;vs.push(u);cx+=W[u*3];cy+=W[u*3+1];cz+=W[u*3+2]}key=u<w?u*nw+w:w*nw+u;var r=E.get(key);if(r)r[0]++;else E.set(key,[1,u,w])}}
+    var bd=[];E.forEach(function(r){if(r[0]===1)bd.push(r[1],r[2])});E=null;var open=bd.length>0,m=vs.length;cx/=m;cy/=m;cz/=m;
+    var cv=[0,0,0,0,0,0],dx,dy,dz;for(t=0;t<m;t++){u=vs[t];dx=W[u*3]-cx;dy=W[u*3+1]-cy;dz=W[u*3+2]-cz;cv[0]+=dx*dx;cv[1]+=dx*dy;cv[2]+=dx*dz;cv[3]+=dy*dy;cv[4]+=dy*dz;cv[5]+=dz*dz}
+    var A=p3Eig(cv),lo=[1e30,1e30,1e30],hi=[-1e30,-1e30,-1e30],pr;for(t=0;t<m;t++){u=vs[t];dx=W[u*3]-cx;dy=W[u*3+1]-cy;dz=W[u*3+2]-cz;for(e=0;e<3;e++){pr=dx*A[e][0]+dy*A[e][1]+dz*A[e][2];if(pr<lo[e])lo[e]=pr;if(pr>hi[e])hi[e]=pr}}
+    var D=[(hi[0]-lo[0])*S,(hi[1]-lo[1])*S,(hi[2]-lo[2])*S],srt=D.slice().sort(function(p,q){return p-q}),flat=srt[0]<.02,thin=0,f=[1,1,1];
+    if(srt[2]<o.min&&o.thin!=='keep'){st.specks++;return}
+    if(open&&soft){st.cards++;return}
+    if(open&&flat&&srt[1]<3){st.cards++;return}
+    for(e=0;e<3;e++)if(D[e]<o.min)thin++;
+    if(o.thin==='drop'&&thin>=2){st.left++;return}
+    if(o.thin!=='keep'&&thin){for(e=0;e<3;e++)if(D[e]<o.min&&D[e]>1e-4){f[e]=o.min/D[e];D[e]=o.min}st.fat++}
+    for(t=0;t<m;t++){u=vs[t];dx=W[u*3]-cx;dy=W[u*3+1]-cy;dz=W[u*3+2]-cz;var x=cx,y=cy,z=cz;for(e=0;e<3;e++){pr=(dx*A[e][0]+dy*A[e][1]+dz*A[e][2])*f[e];x+=pr*A[e][0];y+=pr*A[e][1];z+=pr*A[e][2]}X[u*3]=x;X[u*3+1]=y;X[u*3+2]=z}
+    for(t=0;t<L.length;t++){a=TR[L[t]]*3;b=TR[L[t]+1]*3;c=TR[L[t]+2]*3;p3Put(out,X[a],X[a+1],X[a+2],X[b],X[b+1],X[b+2],X[c],X[c+1],X[c+2])}
+    if(!open){st.solid++;st.ends.push(out.n);return}
+    /* an open skin (a tube with no ends, a flat sheet): give it a wall so the slicer has something to print */
+    st.skins++;var wl=o.wall,sm=1e30;for(e=0;e<3;e++)if(D[e]>.05&&D[e]<sm)sm=D[e];if(sm<1e29)wl=Math.min(wl,sm*.45);wl/=S;
+    if(!NR)NR=new Float64Array(nw*3);for(t=0;t<m;t++){u=vs[t]*3;NR[u]=NR[u+1]=NR[u+2]=0}
+    for(t=0;t<L.length;t++){a=TR[L[t]]*3;b=TR[L[t]+1]*3;c=TR[L[t]+2]*3;var ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],wx=X[c]-X[a],wy=X[c+1]-X[a+1],wz=X[c+2]-X[a+2],nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;NR[a]+=nx;NR[a+1]+=ny;NR[a+2]+=nz;NR[b]+=nx;NR[b+1]+=ny;NR[b+2]+=nz;NR[c]+=nx;NR[c+1]+=ny;NR[c+2]+=nz}
+    for(t=0;t<m;t++){u=vs[t]*3;var ln=Math.sqrt(NR[u]*NR[u]+NR[u+1]*NR[u+1]+NR[u+2]*NR[u+2]);if(ln>1e-12){NR[u]=X[u]-NR[u]/ln*wl;NR[u+1]=X[u+1]-NR[u+1]/ln*wl;NR[u+2]=X[u+2]-NR[u+2]/ln*wl}else{NR[u]=X[u];NR[u+1]=X[u+1];NR[u+2]=X[u+2]}}
+    for(t=0;t<L.length;t++){a=TR[L[t]]*3;b=TR[L[t]+1]*3;c=TR[L[t]+2]*3;p3Put(out,NR[a],NR[a+1],NR[a+2],NR[c],NR[c+1],NR[c+2],NR[b],NR[b+1],NR[b+2])}
+    for(t=0;t<bd.length;t+=2){a=bd[t]*3;b=bd[t+1]*3;p3Put(out,X[b],X[b+1],X[b+2],X[a],X[a+1],X[a+2],NR[a],NR[a+1],NR[a+2]);p3Put(out,X[b],X[b+1],X[b+2],NR[a],NR[a+1],NR[a+2],NR[b],NR[b+1],NR[b+2])}st.ends.push(out.n)})}
+function p3Gather(ids){var L=[],im=new T.Matrix4();world.updateMatrixWorld(true);
+  var walk=function(o){if(!o.visible||(o.userData&&o.userData.mg))return;if(o.isMesh&&!o.isSkinnedMesh){var m=Array.isArray(o.material)?o.material[0]:o.material,g=o.geometry;
+      if(m&&m.visible!==false&&m.colorWrite!==false&&m.blending!==T.AdditiveBlending&&g&&g.attributes&&g.attributes.position){var soft=!!(m.alphaTest>0||m.transparent&&!(m.userData&&m.userData.seeThru)&&m.opacity<.999&&m.isMeshBasicMaterial||m.transparent&&m.map&&m.isMeshBasicMaterial);
+        if(o.isInstancedMesh){for(var i=0;i<o.count;i++){o.getMatrixAt(i,im);L.push([g,new T.Matrix4().multiplyMatrices(o.matrixWorld,im),soft])}}else L.push([g,o.matrixWorld,soft])}}
+    for(var c=0;c<o.children.length;c++)walk(o.children[c])};
+  ids.forEach(function(id){var nd=nodes[id];if(nd)walk(nd)});return L}
+/* close a cut face the clean way: chain the cut edges into loops, sort out which loops are holes, and fill them using only the corners already on the edge, so the new face meets the old ones corner to corner. Says false if the edges do not chain up, and the caller falls back to strips */
+function p3Cap(sg,ax,c,A,B){var u=(ax+1)%3,w=(ax+2)%3,nx=new Map(),cnt=sg.length/4,i,j,k,g,used=new Uint8Array(cnt),loops=[];
+  var why=function(r){p3Cap.why=p3Cap.why||{};p3Cap.why[r]=(p3Cap.why[r]||0)+1;return false};
+  for(i=0;i<sg.length;i+=4){k=sg[i]+','+sg[i+1];g=nx.get(k);if(g)g.push(i);else nx.set(k,[i])}
+  for(i=0;i<sg.length;i+=4){if(used[i/4])continue;var lp=[],k0=sg[i]+','+sg[i+1];j=i;g=0;for(;;){used[j/4]=1;lp.push(new T.Vector2(sg[j],sg[j+1]));k=sg[j+2]+','+sg[j+3];if(k===k0)break;var nl=nx.get(k),nj=-1;if(nl)for(var q9=0;q9<nl.length;q9++)if(!used[nl[q9]/4]){nj=nl[q9];break}if(nj<0)return why('open');if(++g>cnt)return why('spin');j=nj}if(lp.length<3)return why('short');loops.push(lp)}
+  var area=function(L){var s=0,n=L.length,q;for(q=0;q<n;q++){var a=L[q],b=L[(q+1)%n];s+=a.x*b.y-b.x*a.y}return s/2},inside=function(pt,L){var r=false,n=L.length,q,p2;for(q=0,p2=n-1;q<n;p2=q++){var a=L[q],b=L[p2];if((a.y>pt.y)!==(b.y>pt.y)&&pt.x<(b.x-a.x)*(pt.y-a.y)/(b.y-a.y)+a.x)r=!r}return r};
+  /* the biggest loop is always an outside edge; loops that run the same way round are outside edges too (two solids that overlap), loops that run the other way are holes */
+  var sa=loops.map(area),ar=sa.map(Math.abs),big=0,dep=[],par=[];for(i=1;i<loops.length;i++)if(ar[i]>ar[big])big=i;
+  for(i=0;i<loops.length;i++){dep[i]=(sa[i]>0)===(sa[big]>0)?0:1;par[i]=-1;if(dep[i]){for(j=0;j<loops.length;j++)if(j!==i&&(sa[j]>0)===(sa[big]>0)&&ar[j]>ar[i]&&inside(loops[i][0],loops[j])&&(par[i]<0||ar[j]<ar[par[i]]))par[i]=j;if(par[i]<0)return why('orphan')}}
+  var TA=[],TB=[],want=0,got=0;
+  for(i=0;i<loops.length;i++){if(dep[i]%2)continue;var hs=[],pts=loops[i].slice();want+=ar[i];for(j=0;j<loops.length;j++)if(dep[j]%2&&par[j]===i){hs.push(loops[j]);pts=pts.concat(loops[j]);want-=ar[j]}
+    var tr;try{tr=T.ShapeUtils.triangulateShape(loops[i],hs)}catch(e){return why('earcut')}
+    for(j=0;j<tr.length;j++){var a=pts[tr[j][0]],b=pts[tr[j][1]],d=pts[tr[j][2]],cr=(b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x);if(cr===0)continue;if(cr<0){k=b;b=d;d=k}got+=Math.abs(cr)/2;var P=[a,b,d],Q=[[0,0,0],[0,0,0],[0,0,0]];for(k=0;k<3;k++){Q[k][ax]=c;Q[k][u]=P[k].x;Q[k][w]=P[k].y}
+      TA.push(Q[0][0],Q[0][1],Q[0][2],Q[1][0],Q[1][1],Q[1][2],Q[2][0],Q[2][1],Q[2][2]);TB.push(Q[0][0],Q[0][1],Q[0][2],Q[2][0],Q[2][1],Q[2][2],Q[1][0],Q[1][1],Q[1][2])}}
+  if(!(want>0)||Math.abs(got-want)>want*.01+1e-9)return why('area');for(i=0;i<TA.length;i++){A.push(TA[i]);B.push(TB[i])}return true}
+/* cut one closed piece along a flat plane and close both cut faces, so each side is still a closed solid. tr = 9 numbers a triangle; ax = 0 (x) or 2 (z); c = where */
+function p3Cut(tr,ax,c){var A=[],B=[],sg=[],u=(ax+1)%3,w=(ax+2)%3,i,k,d=[0,0,0],P=[[0,0,0],[0,0,0],[0,0,0]];
+  var hit=function(p,dp,q,dq){var n=dp<0?p:q,m=dp<0?q:p,dn=dp<0?dp:dq,dm=dp<0?dq:dp,t=dm===1e-7?1:dn/(dn-dm),r=[n[0]+t*(m[0]-n[0]),n[1]+t*(m[1]-n[1]),n[2]+t*(m[2]-n[2])];if(t===1){r[0]=m[0];r[1]=m[1];r[2]=m[2]}r[ax]=c;return r};
+  var tri=function(L,p,q,r){L.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2])};
+  for(i=0;i<tr.length;i+=9){var neg=0;for(k=0;k<3;k++){P[k]=[tr[i+k*3],tr[i+k*3+1],tr[i+k*3+2]];d[k]=P[k][ax]-c;if(Math.abs(d[k])<1e-7)d[k]=1e-7;if(d[k]<0)neg++}
+    if(neg===3){tri(A,P[0],P[1],P[2]);continue}if(neg===0){tri(B,P[0],P[1],P[2]);continue}
+    var lone=neg===1?(d[0]<0?0:d[1]<0?1:2):(d[0]>0?0:d[1]>0?1:2),p0=P[lone],p1=P[(lone+1)%3],p2=P[(lone+2)%3],h1=hit(p0,d[lone],p1,d[(lone+1)%3]),h2=hit(p0,d[lone],p2,d[(lone+2)%3]),La=neg===1?A:B,Lb=neg===1?B:A;
+    tri(La,p0,h1,h2);tri(Lb,h1,p1,p2);tri(Lb,h1,p2,h2);if(h1[u]!==h2[u]||h1[w]!==h2[w]){if(neg===1)sg.push(h2[u],h2[w],h1[u],h1[w]);else sg.push(h1[u],h1[w],h2[u],h2[w])}}
+  if(sg.length&&!p3Cap(sg,ax,c,A,B)){p3Cut.fb=(p3Cut.fb||0)+1;var us=[];for(i=0;i<sg.length;i+=2)us.push(sg[i]);us.sort(function(p,q){return p-q});var s,row,pt=function(uu,vv){var r=[0,0,0];r[ax]=c;r[u]=uu;r[w]=vv;return r};
+    for(s=0;s+1<us.length;s++){var u0=us[s],u1=us[s+1];if(u1-u0<1e-7)continue;var um=(u0+u1)/2;row=[];
+      for(i=0;i<sg.length;i+=4){var a0=sg[i],b0=sg[i+1],a1=sg[i+2],b1=sg[i+3];if(a0>a1){k=a0;a0=a1;a1=k;k=b0;b0=b1;b1=k}if(a0>um||a1<um||a1-a0<1e-9)continue;var sl=(b1-b0)/(a1-a0);row.push([b0+sl*(um-a0),b0+sl*(u0-a0),b0+sl*(u1-a0)])}
+      row.sort(function(p,q){return p[0]-q[0]});
+      for(i=0;i+1<row.length;i+=2){var q0=pt(u0,row[i][1]),q1=pt(u1,row[i][2]),q2=pt(u1,row[i+1][2]),q3=pt(u0,row[i+1][1]);tri(A,q0,q1,q2);tri(A,q0,q2,q3);tri(B,q0,q2,q1);tri(B,q0,q3,q2)}}}
+  return [A,B]}
+function p3Add(o2,arr,s,e){var need=o2.n+(e-s);if(need>o2.a.length){var b=new Float32Array(Math.max(need,o2.a.length*2));b.set(o2.a.subarray(0,o2.n));o2.a=b}if(arr.subarray)o2.a.set(arr.subarray(s,e),o2.n);else for(var i=s;i<e;i++)o2.a[o2.n+i-s]=arr[i];o2.n=need}
+/* write triangles (feet, drawing axes) as a binary STL in millimetres: x stays x, the drawing's depth becomes y, up becomes z, measured from the corner */
+function p3Write(a,n,x0,z1,y0,S,N){var nt=n/9,buf=new ArrayBuffer(84+nt*50),dv=new DataView(buf),hd='Facility Layout Builder 1:'+N+' mm',p=84,i,e,ux,uy,uz,wx,wy,wz,nx,ny,nz,ln,V=new Float32Array(9);for(i=0;i<hd.length&&i<79;i++)dv.setUint8(i,hd.charCodeAt(i));dv.setUint32(80,nt,true);
+  for(i=0;i<n;i+=9){for(e=0;e<9;e+=3){V[e]=(a[i+e]-x0)*S;V[e+1]=(z1-a[i+e+2])*S;V[e+2]=(a[i+e+1]-y0)*S}
+    ux=V[3]-V[0];uy=V[4]-V[1];uz=V[5]-V[2];wx=V[6]-V[0];wy=V[7]-V[1];wz=V[8]-V[2];nx=uy*wz-uz*wy;ny=uz*wx-ux*wz;nz=ux*wy-uy*wx;ln=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;dv.setFloat32(p,nx/ln,true);dv.setFloat32(p+4,ny/ln,true);dv.setFloat32(p+8,nz/ln,true);for(e=0;e<9;e++)dv.setFloat32(p+12+e*4,V[e],true);p+=50}
+  return buf}
+function p3Ids(o){return o.what==='sel'?selIds():items.filter(function(it){return nodes[it.id]&&nodes[it.id].visible}).map(function(it){return it.id})}
+/* how big the drawing is as drawn, in feet, without building anything */
+function p3Box(L){var bb=new T.Box3(),b1=new T.Box3(),i;for(i=0;i<L.length;i++){var g=L[i][0];if(!g.boundingBox)g.computeBoundingBox();b1.copy(g.boundingBox).applyMatrix4(L[i][1]);if(isFinite(b1.min.x+b1.max.x+b1.min.y+b1.max.y+b1.min.z+b1.max.z))bb.union(b1)}return bb}
+function p3FitN(o,sx,sy,sz){var mg=o.base?3:0,bt=o.base?1.6:0;return Math.max(1,Math.ceil(304.8/Math.min((o.bed[0]-2*mg-1)/sx,(o.bed[1]-2*mg-1)/sz,(o.bed[2]-bt-1)/sy)))}
+/* o: {what:'all'|'sel', bed:[x,y,z] mm, scale:'fit'|N, thin:'fat'|'drop'|'keep', min:mm, wall:mm, base:bool, split:bool} */
+function p3Build(o){o=o||{};o.min=o.min||.8;o.wall=o.wall||.8;o.thin=o.thin||'fat';o.bed=o.bed||P3BED.n4;var L=p3Gather(p3Ids(o));if(!L.length)return {err:o.what==='sel'?'Select the parts to print first.':'There is nothing in this drawing to print yet.'};
+  var bb=p3Box(L),i,y0=Math.max(bb.min.y,0),sx=bb.max.x-bb.min.x,sy=bb.max.y-y0,sz=bb.max.z-bb.min.z;if(!(sx>0&&sy>0&&sz>0))return {err:'Could not measure the drawing.'};
+  var mg=o.base?3:0,bt=o.base?1.6:0,fitM=!o.scale||o.scale==='fit',N=fitM?p3FitN(o,sx,sy,sz):+o.scale;if(!(N>=1))N=1;var S=304.8/N;
+  var out={a:new Float32Array(9*60000),n:0},st={pieces:0,solid:0,skins:0,fat:0,left:0,specks:0,cards:0,ends:[]};for(i=0;i<L.length;i++)p3Mesh(L[i][0],L[i][1],L[i][2],S,o,out,st);
+  if(!out.n)return {err:'Everything in the drawing was too small to print at this size. Pick a bigger size.'};
+  var a=out.a,n=out.n,lo=[1e30,1e30,1e30],hi=[-1e30,-1e30,-1e30],fl=y0-(o.base?.2/S:0);for(i=0;i<n;i+=3){if(a[i+1]<fl)a[i+1]=fl;if(a[i]<lo[0])lo[0]=a[i];if(a[i]>hi[0])hi[0]=a[i];if(a[i+1]>hi[1])hi[1]=a[i+1];if(a[i+2]<lo[2])lo[2]=a[i+2];if(a[i+2]>hi[2])hi[2]=a[i+2]}
+  if(o.base){var x0=lo[0]-mg/S,x1=hi[0]+mg/S,z0=lo[2]-mg/S,z1=hi[2]+mg/S,ya=y0-bt/S,yb=y0,Q=[[x0,ya,z0],[x1,ya,z0],[x1,ya,z1],[x0,ya,z1],[x0,yb,z0],[x1,yb,z0],[x1,yb,z1],[x0,yb,z1]];
+    [[0,1,2],[0,2,3],[4,6,5],[4,7,6],[0,4,5],[0,5,1],[1,5,6],[1,6,2],[2,6,7],[2,7,3],[3,7,4],[3,4,0]].forEach(function(t){var A=Q[t[0]],B=Q[t[1]],C=Q[t[2]];p3Put(out,A[0],A[1],A[2],B[0],B[1],B[2],C[0],C[1],C[2])});st.ends.push(out.n);a=out.a;n=out.n;lo[0]=x0;hi[0]=x1;lo[2]=z0;hi[2]=z1;lo[1]=ya}else lo[1]=y0;
+  var bed=o.bed,mm=[(hi[0]-lo[0])*S,(hi[2]-lo[2])*S,(hi[1]-lo[1])*S],fits=mm[0]<=bed[0]+.01&&mm[1]<=bed[1]+.01&&mm[2]<=bed[2]+.01,ends=st.ends;delete st.ends;
+  if(fitM&&!fits&&!o.again){/* thickened pieces pushed it a hair past the bed: go one step smaller */var o2={};Object.keys(o).forEach(function(k){o2[k]=o[k]});o2.scale=Math.ceil(N*Math.max(mm[0]/bed[0],mm[1]/bed[1],mm[2]/bed[2]))+1;o2.split=false;o2.again=1;return p3Build(o2)}
+  var nx=1,nz=1,res={N:N,mm:mm,tris:n/9,fits:fits,st:st,tall:mm[2]>bed[2]+.01,nx:1,nz:1};
+  if(o.split&&(mm[0]>bed[0]+.01||mm[1]>bed[1]+.01)){nx=Math.ceil(mm[0]/(bed[0]-1));nz=Math.ceil(mm[1]/(bed[1]-1))}
+  if(nx*nz<2){res.files=[{name:'',buf:p3Write(a,n,lo[0],hi[2],lo[1],S,N)}];return res}
+  if(nx*nz>80)return {err:'At 1:'+N+' that is '+nx+' x '+nz+' = '+(nx*nz)+' pieces. Pick a smaller size (a bigger number after 1:), or print only the selected parts.'};
+  /* split into a grid of bed-size tiles. A piece that sits inside one tile is copied over; a piece that crosses a line is cut there and both cut faces are closed */
+  var tw=(hi[0]-lo[0])/nx,td=(hi[2]-lo[2])/nz,outs=[],s=0,c,e,k,cl=function(v,m){return v<0?0:v>m?m:v};for(i=0;i<nx*nz;i++)outs.push({a:new Float32Array(9*2048),n:0});
+  for(c=0;c<ends.length;c++){e=ends[c];if(e<=s)continue;var ax0=1e30,ax1=-1e30,az0=1e30,az1=-1e30;for(k=s;k<e;k+=3){if(a[k]<ax0)ax0=a[k];if(a[k]>ax1)ax1=a[k];if(a[k+2]<az0)az0=a[k+2];if(a[k+2]>az1)az1=a[k+2]}
+    var ix0=cl(Math.floor((ax0-lo[0])/tw+1e-6),nx-1),ix1=cl(Math.ceil((ax1-lo[0])/tw-1e-6)-1,nx-1),iz0=cl(Math.floor((az0-lo[2])/td+1e-6),nz-1),iz1=cl(Math.ceil((az1-lo[2])/td-1e-6)-1,nz-1);if(ix1<ix0)ix1=ix0;if(iz1<iz0)iz1=iz0;
+    if(ix0===ix1&&iz0===iz1)p3Add(outs[ix0+iz0*nx],a,s,e);else{var rem=Array.prototype.slice.call(a.subarray(s,e)),ix,iz,r;res.cut=(res.cut||0)+1;
+      for(ix=ix0;ix<=ix1;ix++){var slab=rem;if(ix<ix1){r=p3Cut(rem,0,lo[0]+(ix+1)*tw);slab=r[0];rem=r[1]}for(iz=iz0;iz<=iz1;iz++){var pc=slab;if(iz<iz1){r=p3Cut(slab,2,lo[2]+(iz+1)*td);pc=r[0];slab=r[1]}if(pc.length)p3Add(outs[ix+iz*nx],pc,0,pc.length)}}}
+    s=e}
+  res.files=[];res.nx=nx;res.nz=nz;res.tile=[tw*S,td*S];res.tris=0;var map=[];
+  for(var iz2=0;iz2<nz;iz2++){var rw=[];for(var ix2=0;ix2<nx;ix2++){var o3=outs[ix2+iz2*nx],nm=String.fromCharCode(65+iz2)+(ix2+1);var top9=-1e30;for(k=1;k<o3.n;k+=3)if(o3.a[k]>top9)top9=o3.a[k];rw.push(nm+((top9-y0)*S<.3?' (flat plate only, nothing on it)':''));res.tris+=o3.n/9;if(o3.n)res.files.push({name:nm,buf:p3Write(o3.a,o3.n,lo[0]+ix2*tw,lo[2]+(iz2+1)*td,lo[1],S,N)})}map.push(rw.join('   '))}
+  res.map=map.join('\r\n');return res}
+/* a plain zip (stored, not squeezed) so a set of tiles saves as one file */
+function p3Zip(F){var tb=p3Zip.t;if(!tb){tb=p3Zip.t=new Uint32Array(256);for(var q=0;q<256;q++){var c=q;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tb[q]=c>>>0}}
+  var parts=[],cen=[],off=0,d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  F.forEach(function(f){var u=f.data instanceof ArrayBuffer?new Uint8Array(f.data):new TextEncoder().encode(f.data),nm=new TextEncoder().encode(f.name),crc=0xFFFFFFFF,i;for(i=0;i<u.length;i++)crc=tb[(crc^u[i])&255]^(crc>>>8);crc=(crc^0xFFFFFFFF)>>>0;
+    var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    var g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint16(10,0,true);g.setUint16(12,tm,true);g.setUint16(14,dt,true);g.setUint32(16,crc,true);g.setUint32(20,u.length,true);g.setUint32(24,u.length,true);g.setUint16(28,nm.length,true);g.setUint32(42,off,true);
+    parts.push(h.buffer,nm,u);cen.push(g.buffer,nm);off+=30+nm.length+u.length});
+  var cs=0;cen.forEach(function(x){cs+=x.byteLength});var z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,F.length,true);z.setUint16(10,F.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[z.buffer]),{type:'application/zip'})}
+function p3Opt(){var b=$('p3-bed').value,bed=P3BED[b]||[Math.max(50,+$('p3-bx').value||225),Math.max(50,+$('p3-by').value||225),Math.max(50,+$('p3-bz').value||265)],sc=$('p3-sc').value;if(sc==='c')sc=Math.max(1,Math.round(+$('p3-n').value||200));else if(sc!=='fit'&&!(+sc>=1))sc='fit';var mn=Math.max(.3,Math.min(5,+$('p3-min').value||.8));return {what:$('p3-what').value,bed:bed,scale:sc,thin:$('p3-thin').value,min:mn,wall:Math.max(.4,mn),base:$('p3-base').checked,split:$('p3-big').value==='split'}}
+/* the quick answer before building: how big it comes out and how many pieces */
+function p3Size(){var o=p3Opt(),info=$('p3-info'),L;try{L=p3Gather(p3Ids(o))}catch(e){return}if(!L.length){info.textContent=o.what==='sel'?'Select the parts to print first.':'Nothing in this drawing to print yet.';return}
+  var bb=p3Box(L),y0=Math.max(bb.min.y,0),sx=bb.max.x-bb.min.x,sy=bb.max.y-y0,sz=bb.max.z-bb.min.z;if(!(sx>0&&sy>0&&sz>0))return;var fitN=p3FitN(o,sx,sy,sz),N=o.scale==='fit'?fitN:+o.scale,S=304.8/N,mg=o.base?6:0,mm=[sx*S+mg,sz*S+mg,sy*S+(o.base?1.6:0)],r=Math.round,t='This is '+r(sx)+' x '+r(sz)+' ft and '+r(sy)+' ft tall. At 1:'+N+' it prints about '+r(mm[0])+' x '+r(mm[1])+' x '+r(mm[2])+' mm tall. ';
+  if(o.scale==='fit')t+='That is the biggest one-piece print on this bed.';else{var nx=Math.ceil(mm[0]/(o.bed[0]-1)),nz=Math.ceil(mm[1]/(o.bed[1]-1));if(nx*nz<2)t+='It fits the bed in one piece.';else t+=o.split?'That is '+nx+' x '+nz+' = '+(nx*nz)+' bed-size pieces'+(nx*nz>80?', too many: pick a smaller size.':'.'):'Bigger than the bed: you would cut it into about '+nx+' x '+nz+' pieces in the slicer.';
+    if(mm[2]>o.bed[2])t+=' Too tall for this printer by '+r(mm[2]-o.bed[2])+' mm: the tallest part needs 1:'+Math.ceil(304.8*sy/(o.bed[2]-(o.base?2.6:1)))+' or smaller, or lay the tall part down and print it on its own.'}
+  if(o.scale!=='fit'&&N<fitN)t+=' (One piece on this bed would be 1:'+fitN+'.)';info.textContent=t}
+function p3Go(){var o=p3Opt(),info=$('p3-info');info.textContent='Building the 3D print file. A big drawing takes a little while.';$('p3-go').disabled=true;
+  setTimeout(function(){var r;try{r=p3Build(o)}catch(e){r={err:'The 3D print file could not be built: '+(e&&e.message||e)}}$('p3-go').disabled=false;if(r.err){info.textContent=r.err;toast(r.err);return}
+    var r1=function(x){return Math.round(x)},base=fileBase()+(o.what==='sel'?'-part':'')+'-1to'+r.N,ft=function(x){return Math.round(x/304.8*r.N)},many=r.files.length>1||r.nx*r.nz>1,bytes=0;r.files.forEach(function(f){bytes+=f.buf.byteLength});var mb=bytes/1048576;
+    var t='Scale 1:'+r.N+'. Whole model '+r1(r.mm[0])+' x '+r1(r.mm[1])+' x '+r1(r.mm[2])+' mm tall ('+ft(r.mm[0])+' x '+ft(r.mm[1])+' ft on site). '+(many?r.nx+' x '+r.nz+' pieces, each '+r1(r.tile[0])+' x '+r1(r.tile[1])+' mm. ':'')+r.tris.toLocaleString()+' triangles, '+(mb<10?mb.toFixed(1):Math.round(mb))+' MB. '+(r.st.fat?r.st.fat.toLocaleString()+' thin pieces thickened to '+o.min+' mm. ':'')+(r.st.left+r.st.specks?(r.st.left+r.st.specks).toLocaleString()+' pieces too small to print were left out. ':'');
+    if(!many&&!r.fits)t+=r.tall&&r.mm[0]<=o.bed[0]&&r.mm[1]<=o.bed[1]?'Too tall for this printer. Pick a smaller size. ':'Bigger than the bed: cut it in the slicer with the Cut tool, or pick a smaller size. ';else if(many&&r.tall)t+='Too tall for this printer: pick a smaller size, or print the tall part on its own laid down. ';
+    var fn,bl;if(many){var F=r.files.map(function(f){return {name:base+'-'+f.name+'.stl',data:f.buf}});F.push({name:'HOW-THE-PIECES-GO.txt',data:fileBase()+' at 1:'+r.N+'\r\n'+r.nx+' across by '+r.nz+' deep, each piece '+r1(r.tile[0])+' x '+r1(r.tile[1])+' mm.\r\nLooking straight down, the same way up as each piece opens in the slicer:\r\n\r\n'+r.map+'\r\n\r\nThe pieces butt edge to edge. Glue them down on a board in this order.\r\n'});fn=base+'-'+r.files.length+'-pieces.zip';bl=p3Zip(F)}else{fn=base+'.stl';bl=new Blob([r.files[0].buf],{type:'model/stl'})}
+    info.textContent=t+'Saving '+fn+'...';var ok=function(){info.textContent=t+'Saved as '+fn+'.';toast('3D print file saved: '+fn)},no=function(e){if(e&&(e.name==='AbortError'||e.code==='declined')){info.textContent=t+'Not saved.';return}browserSave({filename:fn,data:bl}).then(ok,function(){info.textContent=t+'This device would not take the file.'})};
+    try{(downloads&&downloads.save?downloads.save({filename:fn,data:bl}):browserSave({filename:fn,data:bl})).then(ok,no)}catch(e){no(e)}},60)}
+(function(){var bd=$('p3-bed'),sc=$('p3-sc');if(!bd)return;var up=function(){$('p3-cus').style.display=bd.value!=='c'?'none':'';$('p3-ncus').style.display=sc.value!=='c'?'none':'';$('p3-bigr').style.display=sc.value==='fit'?'none':'';try{p3Size()}catch(e){}};['p3-bed','p3-sc','p3-what','p3-thin','p3-base','p3-big','p3-bx','p3-by','p3-bz','p3-n','p3-min'].forEach(function(k){$(k).onchange=up});$('p3-chk').onclick=up;$('p3-go').onclick=p3Go})();
+window.__p3=function(o){var r=p3Build(o);if(r.files){window.__p3files=r.files;window.__p3buf=r.files[0].buf;r.bytes=0;r.files.forEach(function(f){r.bytes+=f.buf.byteLength});r.names=r.files.map(function(f){return f.name});delete r.files}return r};window.__p3zip=p3Zip;window.__p3fb=function(){return [p3Cut.fb||0,JSON.stringify(p3Cap.why||{})]};
 $('expBtn').onclick=saveDrawing;$('saveDwg').onclick=saveDrawing;$('impBtn').onclick=openDrawing;$('openDwg').onclick=openDrawing;
 window.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&String(e.key).toLowerCase()==='s'){e.preventDefault();saveDrawing()}});
 $('impFile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importText(r.result)};r.readAsText(f);this.value=''};
